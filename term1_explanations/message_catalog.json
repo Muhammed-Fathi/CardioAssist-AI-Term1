@@ -1,0 +1,251 @@
+{
+  "schema_version": "cardioassist.term1.explanation_messages/v1",
+  "title": "IBEE bilingual message catalog",
+  "content_review_status": "PENDING_CLINICAL_CONTENT_REVIEW",
+  "languages": [
+    "en",
+    "ar-EG"
+  ],
+  "messages": {
+    "fixture_notice": {
+      "en": "SYNTHETIC DEMONSTRATION ONLY: this preview uses fabricated scientific values and is not a patient result.",
+      "ar-EG": "للعرض التوضيحي الصناعي فقط: المعاينة دي فيها قيم علمية مصطنعة ومش نتيجة لمريض."
+    },
+    "evidence_fabricated": {
+      "en": "FABRICATED SCIENTIFIC FIXTURE: values are test material and are not claimed to come from a model execution.",
+      "ar-EG": "دي قيم علمية مصطنعة للاختبار: القيم دي مادة اختبار ومش بنقول إنها ناتجة عن تشغيل نموذج."
+    },
+    "evidence_genuine": {
+      "en": "TRUSTED EDUCATIONAL INFERENCE: the upstream execution boundary verified an original-model result using synthetic educational inputs. This is not real clinical use.",
+      "ar-EG": "استدلال تعليمي موثوق: حدود التنفيذ في المصدر تحققت من ناتج النموذج الأصلي باستخدام مدخلات تعليمية صناعية. ده مش استخدام إكلينيكي حقيقي."
+    },
+    "evidence_unverified": {
+      "en": "UPSTREAM PROVENANCE UNVERIFIED: this renderer cannot classify the scientific values as a model execution or a fabricated fixture without the trusted upstream evidence boundary.",
+      "ar-EG": "مصدر التنفيذ لسه مش متحقق: المحرك ده ماينفعش يصنف القيم العلمية إنها ناتجة عن تشغيل نموذج أو إنها قيم اختبار مصطنعة من غير دليل المصدر الموثوق."
+    },
+    "source_manual": {
+      "en": "Input provenance: manually entered for this educational prototype; it is not a clinician-verified measurement.",
+      "ar-EG": "مصدر الإدخال: اتكتب يدويًا في النموذج التعليمي؛ ومش قياس اتراجع أو اتأكد منه طبيب."
+    },
+    "source_ocr": {
+      "en": "Input provenance: OCR-confirmed by the person in the prototype; it is not a clinician-verified measurement.",
+      "ar-EG": "مصدر الإدخال: اتأكد منه الشخص بعد قراءة OCR في النموذج؛ ومش قياس اتراجع أو اتأكد منه طبيب."
+    },
+    "source_missing": {
+      "en": "No value was submitted for this field; the recorded missingness reason is {reason}.",
+      "ar-EG": "مافيش قيمة اتسجلت للخانة دي؛ وسبب الغياب المسجل هو {reason}."
+    },
+    "score_explanation": {
+      "en": "Educational research-model output: {value} on a zero-to-one scale. It is not your personal probability of having coronary artery disease, not a future heart-attack prediction, and not a diagnosis, treatment recommendation, or clinical decision.",
+      "ar-EG": "ناتج تعليمي من نموذج بحثي: {value} على مقياس من صفر لواحد. ده مش احتمال شخصي إن عندك مرض في شرايين القلب، ومش توقع لجلطة قلب مستقبلية، ومش تشخيص ولا توصية علاج ولا قرار إكلينيكي."
+    },
+    "score_doctor_note": {
+      "en": "The displayed score is the existing calibrated research score. Do not turn it into a clinical probability or a threshold category.",
+      "ar-EG": "الدرجة المعروضة هي درجة البحث المُعايرة الموجودة أصلًا. ماينفعش تتحول لاحتمال إكلينيكي أو فئة مبنية على حد فاصل."
+    },
+    "shap_reference": {
+      "en": "SHAP is on the {scale} scale. Each signed value describes movement from the model's reference background toward this submitted input; it is not a causal effect or an individual risk percentage.",
+      "ar-EG": "قيم SHAP هنا على مقياس {scale}. كل قيمة بإشارتها بتوصف الحركة من خلفية النموذج المرجعية ناحية الإدخال ده؛ ومش تأثير سببي ولا نسبة خطر شخصية."
+    },
+    "shap_positive": {
+      "en": "This feature pushes the model output toward higher calibrated log-odds relative to the model reference background.",
+      "ar-EG": "العامل ده بيزق ناتج النموذج ناحية log-odds مُعايرة أعلى مقارنة بخلفية النموذج المرجعية."
+    },
+    "shap_negative": {
+      "en": "This feature pushes the model output toward lower calibrated log-odds relative to the model reference background.",
+      "ar-EG": "العامل ده بيزق ناتج النموذج ناحية log-odds مُعايرة أقل مقارنة بخلفية النموذج المرجعية."
+    },
+    "shap_zero": {
+      "en": "This feature has exactly zero SHAP contribution for this result relative to the model reference background.",
+      "ar-EG": "العامل ده مساهمته في SHAP تساوي صفر بالضبط في النتيجة دي مقارنة بخلفية النموذج المرجعية."
+    },
+    "shap_tiny_positive": {
+      "en": "The signed SHAP contribution is positive but very small; rounding must not be read as zero.",
+      "ar-EG": "مساهمة SHAP بإشارة موجبة لكنها صغيرة جدًا؛ وماينفعش نفهم التقريب إنها صفر."
+    },
+    "shap_tiny_negative": {
+      "en": "The signed SHAP contribution is negative but very small; rounding must not be read as zero.",
+      "ar-EG": "مساهمة SHAP بإشارة سالبة لكنها صغيرة جدًا؛ وماينفعش نفهم التقريب إنها صفر."
+    },
+    "feature_missing": {
+      "en": "No model-conditioned contribution is shown because this field was missing and the scientific path must abstain rather than impute it.",
+      "ar-EG": "مش بنعرضش مساهمة مرتبطة بالنموذج لأن الخانة كانت ناقصة والمسار العلمي لازم يمتنع بدل ما يكمّلها بتخمين."
+    },
+    "relative_strength": {
+      "en": "Relative magnitude is |SHAP| divided by the sum of |SHAP| across the five panel features: {share}. Rank among non-zero contributions: {rank}.",
+      "ar-EG": "الحجم النسبي هو |SHAP| مقسوم على مجموع |SHAP| لكل عوامل اللوحة الخمسة: {share}. الترتيب بين المساهمات غير الصفرية: {rank}."
+    },
+    "relative_strength_zero": {
+      "en": "All contribution shares are zero because every SHAP value is zero; no feature is ranked as a contributor.",
+      "ar-EG": "كل نسب المساهمة تساوي صفر لأن كل قيم SHAP تساوي صفر؛ ومفيش عامل متصنف كمساهم."
+    },
+    "overall_top": {
+      "en": "The largest absolute contributors in this model result are: {contributors}. Their directions are model-relative, not medical conclusions.",
+      "ar-EG": "أكبر العوامل من حيث القيمة المطلقة في نتيجة النموذج دي هي: {contributors}. اتجاهاتها بالنسبة للنموذج، ومش استنتاجات طبية."
+    },
+    "overall_none": {
+      "en": "All five SHAP contributions are zero, so there is no highest-magnitude contributor to highlight.",
+      "ar-EG": "كل مساهمات SHAP الخمسة تساوي صفر، فمفيش عامل بأكبر مساهمة نبرزه."
+    },
+    "lime_certified": {
+      "en": "LIME is available because the existing contract marked this local approximation CERTIFIED. It describes a local surrogate around this input, not diagnostic accuracy, causation, or SHAP.",
+      "ar-EG": "LIME متاح لأن العقد الموجود علّم التقريب المحلي ده CERTIFIED. هو بيوصف نموذجًا تقريبيًا محليًا حوالين الإدخال ده، مش دقة تشخيصية ولا سببية ولا SHAP."
+    },
+    "lime_withheld": {
+      "en": "LIME weights are withheld because the local explanation did not satisfy the existing quality checks. No fallback weights are substituted; the independent SHAP explanation is not labeled as LIME.",
+      "ar-EG": "قيم LIME محجوبة لأن التفسير المحلي ماحققش فحوص الجودة الموجودة. مش بنحط قيم بديلة، وتفسير SHAP المستقل مش بيتسمى LIME."
+    },
+    "fold_dispersion": {
+      "en": "Fold dispersion is descriptive sensitivity across validation splits only; it is not a validated patient confidence interval.",
+      "ar-EG": "تشتت الطيات بيوصف اختلاف النتيجة بين تقسيمات التحقق بس؛ ومش فترة ثقة مُثبتة للمريض."
+    },
+    "review_NOT_REVIEWED": {
+      "en": "Doctor review is pending. This presentation does not mean a doctor has accepted the result.",
+      "ar-EG": "مراجعة الطبيب لسه مستنية. العرض ده مش معناه إن طبيب قبل النتيجة."
+    },
+    "review_ACCEPTED": {
+      "en": "A doctor marked this research output as accepted for the recorded educational workflow; that does not make it a clinical diagnosis or authorization.",
+      "ar-EG": "طبيب علّم ناتج البحث ده كمقبول في سير العمل التعليمي المسجل؛ وده مش بيخليه تشخيص إكلينيكي أو تصريح استخدام."
+    },
+    "review_REJECTED": {
+      "en": "A doctor marked this research output as rejected. Do not use it as a clinical conclusion.",
+      "ar-EG": "طبيب علّم ناتج البحث ده كمرفوض. ماينفعش يتستخدم كاستنتاج إكلينيكي."
+    },
+    "review_REASSESSMENT_REQUESTED": {
+      "en": "A doctor requested a new assessment. This result should not be treated as the current clinical conclusion.",
+      "ar-EG": "الطبيب طلب تقييم جديد. النتيجة دي ماينفعش تتعامل كأنها الاستنتاج الإكلينيكي الحالي."
+    },
+    "status_pending": {
+      "en": "The assessment is not ready for a scientific explanation yet.",
+      "ar-EG": "التقييم لسه مش جاهز لتفسير علمي."
+    },
+    "status_pending_review": {
+      "en": "A scientific result is in the recorded workflow, but doctor review is still the next step.",
+      "ar-EG": "في ناتج علمي موجود في سير العمل المسجل، لكن مراجعة الطبيب لسه هي الخطوة الجاية."
+    },
+    "status_inference_running": {
+      "en": "Inference is still running; no scientific result is displayed until the upstream workflow completes safely.",
+      "ar-EG": "الاستدلال لسه شغال؛ مش هنعرض نتيجة علمية لحد ما سير العمل في المصدر يكمّل بأمان."
+    },
+    "status_draft": {
+      "en": "This assessment is still a draft; no scientific result is available.",
+      "ar-EG": "التقييم ده لسه مسودة؛ مفيش نتيجة علمية متاحة."
+    },
+    "status_input_validated": {
+      "en": "The input was validated, but no scientific result is available yet.",
+      "ar-EG": "الإدخال اتراجع، لكن لسه مفيش نتيجة علمية متاحة."
+    },
+    "status_unavailable": {
+      "en": "No scientific result is available. The model did not provide a result for this assessment, so no score or attribution is shown.",
+      "ar-EG": "مفيش نتيجة علمية متاحة. النموذج ماطلعش نتيجة للتقييم ده، وعشان كده مش بنعرض درجة ولا مساهمات."
+    },
+    "status_abstained": {
+      "en": "The scientific path abstained because a required optional panel value was missing; no score or attribution is shown.",
+      "ar-EG": "المسار العلمي امتنع لأن قيمة اختيارية مطلوبة في اللوحة كانت ناقصة؛ وعشان كده مش بنعرض درجة ولا مساهمات."
+    },
+    "status_error": {
+      "en": "The scientific result could not be safely validated; no score or attribution is shown.",
+      "ar-EG": "ماقدرناش نتحقق من النتيجة العلمية بأمان؛ وعشان كده مش بنعرض درجة ولا مساهمات."
+    },
+    "status_provenance_unverified": {
+      "en": "The scientific payload is withheld because trusted upstream provenance was not supplied; no score or attribution is shown.",
+      "ar-EG": "القيم العلمية محجوبة لأن مصدر التنفيذ الموثوق ما اتقدمش؛ وعشان كده مش بنعرض درجة ولا مساهمات."
+    },
+    "patient_unauthorized": {
+      "en": "Patient-facing display is not authorized in this checkpoint. This is a status-only presentation; no scientific score, raw model value, or attribution is displayed.",
+      "ar-EG": "العرض للمريض مش مصرح به في المرحلة دي. ده عرض حالة فقط؛ ومش بنعرض درجة علمية ولا قيمة خام للنموذج ولا مساهمات."
+    },
+    "doctor_ready": {
+      "en": "Scientific details are shown for the proposed doctor view and remain research-only pending the recorded review state.",
+      "ar-EG": "التفاصيل العلمية ظاهرة في عرض الطبيب المقترح وبتفضل للبحث فقط حسب حالة المراجعة المسجلة."
+    },
+    "content_review": {
+      "en": "Medical knowledge text requires appropriate clinical-content review before any real-world clinical use.",
+      "ar-EG": "النص الطبي محتاج مراجعة مناسبة من متخصصين في المحتوى الإكلينيكي قبل أي استخدام إكلينيكي حقيقي."
+    },
+    "patient_b_score_explanation": {
+      "en": "This calibrated educational research score is {value} on a scale from zero to one. It is not a personal chance of having heart disease, not a prediction of a future heart event, and not a diagnosis, treatment instruction, or clinical decision.",
+      "ar-EG": "الدرجة البحثية التعليمية المُعايرة دي {value} على مقياس من صفر لواحد. مش احتمال شخصي لوجود مرض في القلب، ومش توقع لحدث قلبي في المستقبل، ومش تشخيص ولا تعليمات علاج ولا قرار إكلينيكي."
+    },
+    "patient_b_overall_top": {
+      "en": "In this model result, the strongest relative contributors are: {contributors}. These directions describe the model output relative to its reference background, not a medical direction or effect.",
+      "ar-EG": "في نتيجة النموذج دي، أقوى العوامل نسبيًا هي: {contributors}. الاتجاهات دي بتوصف ناتج النموذج مقارنة بخلفيته المرجعية، ومش اتجاه أو تأثير طبي."
+    },
+    "patient_b_overall_none": {
+      "en": "All five model attributions are zero, so no relative contributor is highlighted. This is a model statement, not a medical conclusion.",
+      "ar-EG": "كل المساهمات الرياضية الخمسة في النموذج تساوي صفر، فمش هنعلم عامل باعتباره المساهم النسبي الأكبر. ده وصف للنموذج، ومش استنتاج طبي."
+    },
+    "patient_b_direction_positive": {
+      "en": "For this result, this feature moved the model output upward relative to the model reference background. That is not a medical effect or diagnosis.",
+      "ar-EG": "في النتيجة دي، العامل ده حرّك ناتج النموذج لفوق مقارنة بخلفية النموذج المرجعية. ده مش تأثير طبي ولا تشخيص."
+    },
+    "patient_b_direction_negative": {
+      "en": "For this result, this feature moved the model output downward relative to the model reference background. That is not a medical effect or diagnosis.",
+      "ar-EG": "في النتيجة دي، العامل ده حرّك ناتج النموذج لتحت مقارنة بخلفية النموذج المرجعية. ده مش تأثير طبي ولا تشخيص."
+    },
+    "patient_b_direction_neutral": {
+      "en": "For this result, this feature has zero model attribution relative to the model reference background. That is not a medical conclusion.",
+      "ar-EG": "في النتيجة دي، المساهمة الرياضية للعامل ده تساوي صفر مقارنة بخلفية النموذج المرجعية. ده مش استنتاج طبي."
+    },
+    "patient_b_relative_share": {
+      "en": "Relative magnitude is the absolute model-attribution share across all five panel features: {share}. Non-zero contribution rank: {rank}.",
+      "ar-EG": "الحجم النسبي هو نصيب القيمة المطلقة للمساهمة الرياضية من مجموع المساهمات المطلقة للعوامل الخمسة: {share}. الترتيب بين المساهمات غير الصفرية: {rank}."
+    },
+    "patient_b_relative_share_zero": {
+      "en": "All five attribution shares are zero because every model attribution is zero; no feature is ranked as a contributor.",
+      "ar-EG": "كل نسب المساهمة تساوي صفر لأن كل المساهمات الرياضية تساوي صفر؛ ومفيش عامل متصنف كمساهم."
+    },
+    "patient_b_reference_background": {
+      "en": "The direction and relative share are model-relative descriptions from the persisted model reference background. They are not medical directions, causal effects, or personal risk percentages.",
+      "ar-EG": "الاتجاه والحجم النسبي وصفين متعلقين بالنموذج وناشئين من خلفية النموذج المرجعية المسجلة. مش اتجاهات طبية ولا تأثيرات سببية ولا نسب خطر شخصية."
+    },
+    "patient_b_limitations": {
+      "en": [
+        "This is educational research output only. It is not approved for diagnosis, triage, treatment, or self-assessment.",
+        "The zero-to-one score is not a personal risk percentage, a clinical category, a diagnostic threshold, or a forecast of a future cardiovascular event.",
+        "Feature directions and relative shares describe this model output only. They are not medical effects, causes, or reasons to change care.",
+        "Each submitted value keeps the source panel meaning and provenance; a code is not a free-text symptom description or a diagnosis.",
+        "A manually entered value is not clinician-verified. OCR-confirmed input means a person confirmed what was extracted; it is still not clinician verification.",
+        "LIME is shown only as a certified-or-withheld state. Withheld LIME has no substitute weights, and the independent SHAP attribution is not relabeled as LIME.",
+        "The displayed review state is the recorded workflow state. This presentation does not turn a pending review into acceptance."
+      ],
+      "ar-EG": [
+        "ده ناتج بحثي تعليمي بس. مش معتمد للتشخيص أو الفرز أو العلاج أو التقييم الذاتي.",
+        "الدرجة من صفر لواحد مش نسبة خطر شخصية، ومش فئة إكلينيكية، ومش حد تشخيصي، ومش توقع لحدث قلبي أو وعائي في المستقبل.",
+        "اتجاهات العوامل وأحجامها النسبية بتوصف ناتج النموذج ده بس. مش تأثيرات طبية ولا أسباب ولا مبرر لتغيير الرعاية.",
+        "كل قيمة مسجلة محتفظة بمعنى خانة المصدر ومصدرها؛ والكود مش وصف حر للأعراض ومش تشخيص.",
+        "القيمة اللي اتكتبت يدويًا مش متأكد منها طبيب. وتأكيد الشخص لقيمة مستخرجة بـ OCR معناه إنه راجع اللي اتقرا، ولسه مش تحقق طبيب.",
+        "LIME بيتعرض كحالة معتمدة أو محجوبة بس. لو محجوب مفيش قيم بديلة، ومساهمة SHAP المستقلة مش بيتقال عليها LIME.",
+        "حالة المراجعة المعروضة هي الحالة المسجلة في سير العمل. العرض ده مايحوّلش المراجعة المستنية لقبول."
+      ]
+    },
+    "patient_b_evidence": {
+      "en": "Trusted educational inference from the upstream D4 execution and completion boundary, using synthetic educational inputs. Real clinical use is unsupported and unauthorized.",
+      "ar-EG": "استدلال تعليمي موثوق من حدود تنفيذ وإتمام D4 في المصدر، باستخدام مدخلات تعليمية صناعية. الاستخدام الإكلينيكي الحقيقي غير مدعوم وغير مصرح به."
+    },
+    "patient_b_ready_notice": {
+      "en": "This is a separately gated educational research presentation. It does not authorize clinical use or change the ordinary patient status-only path.",
+      "ar-EG": "ده عرض بحثي تعليمي منفصل ووراه بوابة صلاحية. مش تصريح لاستخدام إكلينيكي ومابيغيرش مسار المريض العادي اللي يفضل حالة فقط."
+    },
+    "patient_b_not_ranked": {
+      "en": "not ranked",
+      "ar-EG": "مش متصنف"
+    },
+    "patient_b_direction_word_positive": {
+      "en": "upward",
+      "ar-EG": "موجب"
+    },
+    "patient_b_direction_word_negative": {
+      "en": "downward",
+      "ar-EG": "سالب"
+    },
+    "patient_b_direction_word_neutral": {
+      "en": "neutral",
+      "ar-EG": "محايد"
+    },
+    "patient_b_summary_item": {
+      "en": "{label} ({direction} model direction)",
+      "ar-EG": "{label} (اتجاه {direction} في النموذج)"
+    }
+  }
+}

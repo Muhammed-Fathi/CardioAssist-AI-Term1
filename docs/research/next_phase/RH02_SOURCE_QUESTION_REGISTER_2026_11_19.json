@@ -1,0 +1,424 @@
+{
+  "schema_id": "cardioassist.rh02_source_adjudication/v1",
+  "prepared_at": "2026-11-19",
+  "source_main_sha": "897eaf61030636edae8dd5ac2ecc7dacf2870f02",
+  "status": "REVIEW_DRAFT_NOT_ADMITTED",
+  "scope": "Public original dataset metadata; no patient rows, protected reports, training or locked evaluation used.",
+  "source_refs": {
+    "PS45": "https://archive.ics.uci.edu/dataset/45/heart+disease",
+    "PS412": "https://archive.ics.uci.edu/dataset/412/z+alizadeh+sani",
+    "PS411": "https://archive.ics.uci.edu/dataset/411/extention+of+z+alizadeh+sani+dataset",
+    "PS145": "https://archive.ics.uci.edu/dataset/145/statlog+heart",
+    "PSANG": "https://www.sciencedirect.com/science/article/pii/S0169260726001331",
+    "PSANG_ZENODO": "https://doi.org/10.5281/zenodo.15826856",
+    "TRIPOD_AI": "https://doi.org/10.1136/bmj-2023-078378",
+    "PROBAST_AI": "https://doi.org/10.1136/bmj-2024-082505",
+    "GITHUB_SOURCE": "docs/research/ai8r/SOURCE_ADMISSIBILITY.md"
+  },
+  "questions": [
+    {
+      "id": "Q-01",
+      "question": "Cleveland five-field meaning and pretest timeline",
+      "status": "CONDITIONAL_SOURCE_REVIEW_REQUIRED",
+      "evidence_or_gap": "UCI-45 names/code units; does not establish every predictor measured before invasive reference test",
+      "required_action": "Original acquisition documentation; clinical owner",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-02",
+      "question": "UCI-45 label boundary",
+      "status": "SOURCE_WORDING_RESOLVED_EQUIVALENCE_UNRESOLVED",
+      "evidence_or_gap": "Original UCI-45 0<50 and 1>50; exact 50 and site equivalence unknown",
+      "required_action": "Clinical endpoint adjudicator",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-03",
+      "question": "UCI-412 >=50 threshold",
+      "status": "RESOLVED_PRIMARY_METADATA_ONLY",
+      "evidence_or_gap": "UCI-412 official owner threshold >=50; individual labels/chronology not independently verified",
+      "required_action": "Preserve source-defined target",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-04",
+      "question": "UCI-412 preangiography timing all 16 predictors",
+      "status": "UNRESOLVED_SCIENTIFIC_HOLD",
+      "evidence_or_gap": "Owner landing page lacks per-field timestamps; 0/16 original collection times certified",
+      "required_action": "Dataset owner original case-record form/collection chronology",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-05",
+      "question": "UCI-412 BP and PR semantics",
+      "status": "UNRESOLVED_SCIENTIFIC_HOLD",
+      "evidence_or_gap": "Peer-reviewed secondary dataset tables describe BP as mmHg and PR pulse-rate with token ppm; still no original owner field form establishing whether BP is systolic/diastolic, PR recorded unit and measurement conditions, or pre-cath chronology.",
+      "required_action": "Owner codebook or author confirmation of BP quantity, PR unit/notation, acquisition conditions and timestamps",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-06",
+      "question": "UCI-412 numeric binary direction",
+      "status": "CONDITIONAL_SOURCE_REVIEW_REQUIRED",
+      "evidence_or_gap": "Local summary supports 0/1 representation, not original semantics",
+      "required_action": "Owner defines six flags and 0/1 direction",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-07",
+      "question": "UCI-412 chest-pain relationships",
+      "status": "UNRESOLVED_SCIENTIFIC_HOLD",
+      "evidence_or_gap": "Original source has not described whether symptom indicators are exclusive or what time they were recorded. A third-party Electronics 2022 paper §3 reports Exertional CP constant across its downloaded 303-case version: SECONDARY ONLY, not verified in the protected original and not approval to alter frozen model.",
+      "required_action": "Original symptom collection form and timing; optional narrowly authorized aggregate-only uniqueness and joint-flag counts if existing local audit policy explicitly permits; no panel change or code coercion",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-08",
+      "question": "UCI-412 54 versus 55 source feature count",
+      "status": "DOCUMENTED_REPOSITORY_AGGREGATE_ONLY",
+      "evidence_or_gap": "Original Alizadehsani et al. 2013 abstract and author-deposited 2017 Mendeley metadata describe 303 with 54 features; third-party Electronics 2022 study describes 303 with 55 features and 216 CAD/87 normal, agreeing with previously reported local-source counts. Third-party IJERPH 2020 §4.1 says 216 CAD+88 normal =304, inconsistent with its 303 stated sample. No primary owner file-version reconciliation found.",
+      "required_action": "Compare owner-certified source schema/version to existing hash-pinned local header and counts only under separately permitted local read-only scope; do not choose one secondary paper to redefine original data",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-09",
+      "question": "UCI-411 independence",
+      "status": "UNSUITABLE_FOR_THIS_EXTERNAL_CLAIM",
+      "evidence_or_gap": "Owner explicitly says extension; same 303 records in repository local evidence",
+      "required_action": "Use only overlap/leakage study",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-10",
+      "question": "Hungary eligible independent cohort",
+      "status": "UNRESOLVED_SCIENTIFIC_HOLD",
+      "evidence_or_gap": "294 processed records historical aggregate, raw count/overlap/timing and coding unresolved",
+      "required_action": "Original site and patient-identity metadata and scientific owner",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-11",
+      "question": "Hungary real one-shot model/source freeze",
+      "status": "UNRESOLVED_SCIENTIFIC_HOLD",
+      "evidence_or_gap": "Synthetic ledger is not clinical site source or permission proof",
+      "required_action": "Locked protocol and human local approval",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-12",
+      "question": "Statlog overlap",
+      "status": "CONDITIONAL_SOURCE_REVIEW_REQUIRED",
+      "evidence_or_gap": "UCI explicitly describes a similar heart dataset; no independent-subject demonstration",
+      "required_action": "Source-donor original lineage",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-13",
+      "question": "VA and Switzerland source suitability",
+      "status": "CONDITIONAL_SOURCE_REVIEW_REQUIRED",
+      "evidence_or_gap": "Official site names only, old aggregate missingness and size prior reports; eligibility incomplete",
+      "required_action": "Owner source mapping and precision review",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-14",
+      "question": "AngioCAD pretest tabular source",
+      "status": "CONDITIONAL_SOURCE_REVIEW_REQUIRED",
+      "evidence_or_gap": "Original 2026 AngioCAD article ABSTRACT says video sequences and structured clinical data FROM 413 PATIENTS; its original HIGHLIGHTS separately say 413 X-ray coronary angiography VIDEOS. Both are author-reported publication counts, not verified Zenodo file manifest, unique-person/video 1:1 mapping, or actual patient-level tabular acquisition timing. Original record access, rights, schema, pre-index features and eligible CAD target remain unverified.",
+      "required_action": "Inspect original Zenodo metadata/file manifest and owner-author tabular data dictionary without downloading protected data; confirm patient-level fields, pre-angiography chronology, label/endpoints and reuse rights; clinical review before any new real fitting",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-15",
+      "question": "AI-9.2 real clinical plus labs paired comparison",
+      "status": "UNRESOLVED_SCIENTIFIC_HOLD",
+      "evidence_or_gap": "AI-9.1 synthetic only; new same-person eligible source and authorization absent",
+      "required_action": "Human-approved local pre-registered experiment",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    },
+    {
+      "id": "Q-16",
+      "question": "TRIPOD+AI/PROBAST+AI framework scope",
+      "status": "RESOLVED_PRIMARY_METADATA_ONLY",
+      "evidence_or_gap": "Methods guidance exists, does not grant clinical approval",
+      "required_action": "Expert assess source-specific domains, not claim checklist certification",
+      "reviewer": null,
+      "reviewed_at": null,
+      "human_scientific_disposition": "PENDING",
+      "author_contact_made": false
+    }
+  ],
+  "uci412_sixteen_fields": [
+    {
+      "index": 1,
+      "name": "Age",
+      "registered_representation": "numeric years",
+      "unresolved_issue": "timing at first assessment unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 2,
+      "name": "Sex",
+      "registered_representation": "Male/Fmale/Female registered text",
+      "unresolved_issue": "original token and timestamp unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 3,
+      "name": "BMI",
+      "registered_representation": "numeric kg/m^2",
+      "unresolved_issue": "derived or recorded, when and how unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 4,
+      "name": "DM",
+      "registered_representation": "numeric 0/1 provisional",
+      "unresolved_issue": "definition/direction/timing unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 5,
+      "name": "HTN",
+      "registered_representation": "numeric 0/1 provisional",
+      "unresolved_issue": "definition/direction/timing unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 6,
+      "name": "Current Smoker",
+      "registered_representation": "numeric 0/1 provisional",
+      "unresolved_issue": "definition/direction/timing unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 7,
+      "name": "EX-Smoker",
+      "registered_representation": "numeric 0/1 provisional",
+      "unresolved_issue": "definition/direction/timing unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 8,
+      "name": "FH",
+      "registered_representation": "numeric 0/1 provisional",
+      "unresolved_issue": "family definition/direction/timing unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 9,
+      "name": "DLP",
+      "registered_representation": "text Y/N/Yes/No registered",
+      "unresolved_issue": "history vs laboratory and exact source tokens unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 10,
+      "name": "BP",
+      "registered_representation": "numeric mmHg registered",
+      "unresolved_issue": "systolic/diastolic/posture/chronology unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 11,
+      "name": "PR",
+      "registered_representation": "numeric beats/min registered",
+      "unresolved_issue": "ppm notation, conditions, chronology unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 12,
+      "name": "Typical Chest Pain",
+      "registered_representation": "numeric 0/1 provisional",
+      "unresolved_issue": "flag direction/exclusivity/time unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 13,
+      "name": "Atypical",
+      "registered_representation": "text Y/N/Yes/No registered",
+      "unresolved_issue": "exclusivity/time unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 14,
+      "name": "Nonanginal",
+      "registered_representation": "text Y/N/Yes/No registered",
+      "unresolved_issue": "exclusivity/time unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 15,
+      "name": "Exertional CP",
+      "registered_representation": "text Y/N/Yes/No registered",
+      "unresolved_issue": "symptom overlap/time unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    },
+    {
+      "index": 16,
+      "name": "Dyspnea",
+      "registered_representation": "text Y/N/Yes/No registered",
+      "unresolved_issue": "original meaning and time unknown",
+      "owner_verified_preangiography_timing": false,
+      "clinical_verified_for_input": false,
+      "reviewer": null
+    }
+  ],
+  "conditional_studies": [
+    {
+      "id": "AI-9.2",
+      "status": "HOLD_NOT_EXECUTED",
+      "real_data_authorized": false,
+      "real_experiment_completed": false
+    },
+    {
+      "id": "AI-10.2",
+      "status": "HOLD_NOT_EXECUTED",
+      "real_data_authorized": false,
+      "real_experiment_completed": false
+    }
+  ],
+  "next_review": "Medical/scientific human reviewer evaluates exact per-question evidence; obtain original owner codebook/methods only if permitted; no new study activation in this record.",
+  "round2_review": {
+    "date": "2026-11-19",
+    "status": "SOURCE_RECONCILIATION_REVIEW_DRAFT_NOT_SCIENTIFIC_ADMISSION",
+    "report_path": "docs/research/next_phase/RH02_ROUND2_SOURCE_RECONCILIATION_2026_11_19.md",
+    "original_sources": [
+      {
+        "evidence_id": "P1",
+        "url": "https://data.mendeley.com/datasets/vrymwyh2tg/1",
+        "kind": "AUTHOR_DEPOSITED_DESCRIPTION",
+        "claim": "303 patients, 54 features, threshold >=50%, stated dataset CC BY 4.0",
+        "limitation": "No original per-field codebook, timestamp or workbook column reconciliation"
+      },
+      {
+        "evidence_id": "P2",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23537611/",
+        "kind": "ORIGINAL_2013_OWNER_STUDY_ABSTRACT",
+        "claim": "303 patients, 54 features",
+        "limitation": "Full article and original collection form not inspected; no timing evidence"
+      },
+      {
+        "evidence_id": "P3",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42033972/",
+        "kind": "ORIGINAL_2026_ANGIOCAD_ARTICLE_ABSTRACT",
+        "claim": "413 patients with structured clinical data and angiography video sequences",
+        "limitation": "Archive file schema, reuse license, timing and patient-level CAD target unverified"
+      },
+      {
+        "evidence_id": "S1",
+        "url": "https://www.mdpi.com/2079-9292/11/9/1495",
+        "kind": "SECONDARY_2022_REANALYSIS",
+        "claim": "303; 216 CAD/87 normal; 55 features; Exertional CP reported constant across this paper's 303 records",
+        "limitation": "Not primary owner file-version proof; no protected source check"
+      },
+      {
+        "evidence_id": "S2",
+        "url": "https://www.mdpi.com/1660-4601/17/3/731",
+        "kind": "SECONDARY_2020_REANALYSIS",
+        "claim": "Reports 303 participants and 216 CAD plus 88 normal, arithmetic totals 304",
+        "limitation": "Arithmetic contradiction, cannot be used to override local protected aggregate"
+      }
+    ],
+    "angiocad_patient_count_as_reported": 413,
+    "angiocad_video_count": "413_REPORTED_IN_ORIGINAL_ARTICLE_HIGHLIGHTS_NOT_FILE_VERIFIED",
+    "uci412_owner_verified_preindex_fields": 0,
+    "original_owner_codebook_obtained": false,
+    "original_zenodo_file_manifest_obtained": false,
+    "reconciliation_decisions": {
+      "Q03": "ORIGINAL_SOURCE_DATASET_THRESHOLD_DOCUMENTED_ONLY",
+      "Q04": "SCIENTIFIC_HOLD_CONTINUES",
+      "Q05": "OWNER_MEASUREMENT_SEMANTICS_UNVERIFIED",
+      "Q07": "SECONDARY_CONSTANT_FEATURE_HYPOTHESIS_ONLY",
+      "Q08": "OWNER_FILE_VERSION_FEATURE_COUNT_UNRESOLVED",
+      "Q14": "MULTIMODAL_PATIENT_SOURCE_SUPPORTED_BY_ABSTRACT_NOT_ADMITTED"
+    },
+    "scientific_human_review": "PENDING",
+    "new_real_data_access_authorized": false,
+    "angiocad_video_patient_mapping": "UNKNOWN_NOT_ESTABLISHED",
+    "angiocad_source_count_correction": {
+      "abstract_413_patients": true,
+      "highlights_413_videos": true,
+      "record_file_manifest_verified": false,
+      "actual_patient_video_linkage_verified": false,
+      "original_article_url": "https://www.sciencedirect.com/science/article/pii/S0169260726001331",
+      "next_agent_audit": "https://github.com/Muhammed-Fathi/CardioAssist-AI/issues/99",
+      "evidence_status": "TWO_AUTHOR_REPORTED_COUNTS_NOT_INDEPENDENTLY_REPRODUCED"
+    }
+  }
+}

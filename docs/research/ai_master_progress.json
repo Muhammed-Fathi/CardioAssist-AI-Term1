@@ -1,0 +1,884 @@
+{
+  "schema": "cardioassist.ai_master_progress/v1",
+  "roadmap_version": "1.7",
+  "updated_on": "2026-11-18",
+  "source_main_commit_at_review": "5786424593c5fa9387a1bf382b2233b02779de42",
+  "purpose": "Track actual completed engineering versus real scientific evidence; do not infer clinical readiness from synthetic tests.",
+  "status_vocabulary": [
+    "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+    "PLANNED",
+    "IN_PROGRESS",
+    "BLOCKED_RESEARCH_EXECUTION",
+    "NOT_STARTED",
+    "MERGED_AWAITING_LOCAL_VALIDATION",
+    "LOCAL_VALIDATION_FAILED",
+    "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+    "SCIENTIFIC_HOLD"
+  ],
+  "milestones": {
+    "AI-7": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "research_evaluation_status": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/65",
+      "merge_sha": "6ecc191800c2f505b80f97bb8261b2ed3cb36af7",
+      "evidence": [
+        "Five source-specific routes implemented",
+        "AI-7 synthetic route exercise and regression suite"
+      ],
+      "remaining": [
+        "External validation on a suitable independently assessed real cohort not performed"
+      ]
+    },
+    "AI-8": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "research_evaluation_status": "NOT_ESTABLISHED_BY_AI8_REAL_DATA",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/66",
+      "source_head_sha": "3a9371817e707cd2a8ad4254a5e873bfbc744272",
+      "merge_sha": "fda2e70138dae523e5f19fa0a4ebbd2e81f2ed94",
+      "ci_on_head": {
+        "contract_validation": "success",
+        "audit_toolchain_validation": "success",
+        "mock_backend_validation": "success",
+        "synthetic_experiment_runner_validation": "success"
+      },
+      "local_pytest_agent_report": {
+        "passed": 2339,
+        "skipped": 2,
+        "verified_by_this_review": false
+      },
+      "implemented": [
+        "UCI-412 source-specific 16-field synthetic research route",
+        "Strict per-record synthetic source and context validation",
+        "Fold-contained nested CV and cross-fitted calibration",
+        "RESEARCH_ONLY authenticated offline bundle; SHAP/LIME on correct explained scale",
+        "Machine-readable source/acquisition field contract",
+        "12-stage synthetic CLI demo with invalid-input rejection"
+      ],
+      "demo": {
+        "command": "python -m ai uci412-demo --format text",
+        "status": "MERGED_CLI_AND_AUTOMATED_TESTS",
+        "maintainer_local_reproduction": "PRE_AND_POST_MERGE_WINDOWS_DEFAULT_AND_EXPLICIT_PATHS_PASSED_VIA_AI8W",
+        "local_windows_report_sha256": "2f31c6049fba52d2ecd1f36fbe1abf1e8ce2e1129529853b3ce8059befcfafb5"
+      },
+      "remaining": [
+        "UCI-412 source-field semantics and availability-at-prediction-time unresolved",
+        "D-048 real-data research authorization not established by AI-8",
+        "No model probability validated for real individual patient risk",
+        "No eligible UCI-412 independent external validation established",
+        "Original checkout local M3a manifest can cause one suite test's absence assumption to fail; isolated post-merge Windows full suite passed without changing protected local data."
+      ],
+      "evidence_grade": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "local_windows_verification": {
+        "status": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+        "observed_on": "2026-10-28",
+        "repo_commit_sha": "ad885a259037259da9fd09c80d5698f3bc042b68",
+        "platform": "Windows (win32)",
+        "python": "3.12.9",
+        "pytest": "9.0.3",
+        "passing_demo": {
+          "command": "python -m ai uci412-demo --work-dir <presecured-user-private-dir> --format text",
+          "stages_passed": 12,
+          "stages_total": 12,
+          "repeated_sha256_match": true
+        },
+        "failing_targeted_test": {
+          "command": "python -m pytest -W error tests/experiments/test_uci412_demo.py tests/experiments/test_uci412_research_model.py",
+          "collected": 98,
+          "passed": 83,
+          "failed": 2,
+          "errors": 13,
+          "skipped": 0,
+          "issue_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/issues/69",
+          "error_code": "insecure_trusted_root_permissions",
+          "cause": "Nested auto-created Windows temporary trusted_bundles directory inherits disallowed OWNER RIGHTS SID S-1-3-4 ACL; fail-closed security correctly refuses bundle."
+        },
+        "temporary_parent_workaround": "FAILED_TO_REPAIR_AUTO_CREATED_INNER_DIRECTORY_ACL",
+        "overall_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY_VIA_AI8W_AT_MERGE_322b9749808113047525866c176ac4e34d5382a2",
+        "data_grade": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+        "initial_baseline_status": "LOCAL_VALIDATION_FAILED_WITH_PROTECTED_PATH_DEMO_PASSED",
+        "initial_baseline_overall_acceptance": "BLOCKED_PENDING_AI-8W_REPAIR_AND_LOCAL_RETEST",
+        "post_repair_milestone": "AI-8W",
+        "post_repair_merge_sha": "322b9749808113047525866c176ac4e34d5382a2"
+      }
+    },
+    "AI-8R": {
+      "engineering_status": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "research_evaluation_status": "BLOCKED_RESEARCH_EXECUTION",
+      "focus": "Feature-level source admissibility resolution and protected Windows-local real UCI-412 research handoff; research-only, no unapproved fitting.",
+      "acceptance": [
+        "Evidence-linked field-by-field eligibility and unresolved register",
+        "Routable source-specific adapter reuses AI-8 implementation",
+        "Actual local preflight/CLI commands and manifest checks",
+        "Synthetic integration tests, exact CI, no private data in Git",
+        "Explicit executable next step for scoped real research once separately authorized"
+      ],
+      "blocker": [
+        "SCIENTIFIC_HOLD: no owner-authored per-field acquisition timing for any of 16 UCI-412 predictors",
+        "S-9 numeric-binary coding direction not owner-confirmed; BP/PR and chest-pain semantics unresolved",
+        "UCI-412/UCI-45 outcome threshold boundary unresolved, UCI-411 not independent",
+        "D-048 local execution permissions and scientific review not satisfied; no new real-data fitting authorized"
+      ],
+      "next_executable_step": "NEXT: obtain/review UCI-412 owner-authored field codebook/collection chronology (S-9, BP/PR, chest pain, U-6); if unavailable, evaluate independent alternative datasets for pre-reference-test suitability only, with separate authorization for any real fit. Keep UCI-411 non-independent, Hungary locked, and AI-9 labs blocked.",
+      "precondition": "AI-8W verified/accepted; AI-8R completed engineering-only with SCIENTIFIC_HOLD at merge SHA 5b3709ee6273f1c9c4fbf2a007921e8b4a73af7f. No clinical or D-048 training authorization inferred.",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "scientific_decision": "SCIENTIFIC_HOLD",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/74",
+      "source_head_sha": "80c5598df79e7d4e0a48cf2fb9c422e615a2d440",
+      "merge_sha": "5b3709ee6273f1c9c4fbf2a007921e8b4a73af7f",
+      "ci_on_head": {
+        "contract_validation": "success",
+        "audit_toolchain_validation": "success",
+        "mock_backend_validation": "success",
+        "synthetic_experiment_runner_validation": "success"
+      },
+      "evidence_grade": "SOURCE_REVIEW_AND_SYNTHETIC_SOFTWARE_TESTS_NOT_CLINICAL_EVIDENCE",
+      "implemented": [
+        "16-field evidence-only UCI-412 source-admissibility matrix and machine-readable eligibility register",
+        "Code-bound reviewed eligibility and timing that cannot be upgraded to VERIFIED via a JSON-only edit",
+        "Readiness CLI reports non-authorizing SCIENTIFIC_HOLD and always exits 2",
+        "Guarded source-only local preflight reused without modifying trained model, panel, frozen protocol, or signed authorization",
+        "Synthetic malformed-register, gate-rejection and CLI regressions; protected local no-patient-row handoff"
+      ],
+      "field_evidence": {
+        "total": 16,
+        "verified": 0,
+        "conditionally_supported": 10,
+        "unresolved": 6,
+        "inadmissible": 0,
+        "pre_angiography_timing_verified": 0,
+        "issues": [
+          "S-9 six 0/1 directions need owner evidence",
+          "BP quantity, PR unit/conditions unverified",
+          "Chest pain elicitation and exclusivity unverified",
+          "U-6 per-field pre-angiography timing undocumented",
+          "UCI-412 >=50% versus UCI-45 >50% exact-boundary equivalence not established",
+          "UCI-411 shares UCI-412 303 participants, no independent validation"
+        ]
+      },
+      "maintainer_windows_verification": {
+        "date": "2026-11-17",
+        "platform": "Windows win32",
+        "python": "3.12.9",
+        "pytest": "9.0.3",
+        "pre_merge_sha": "80c5598df79e7d4e0a48cf2fb9c422e615a2d440",
+        "pre_merge_ai8r_regression": {
+          "passed": 22,
+          "exit_code": 0
+        },
+        "pre_merge_segmented_full_coverage": {
+          "focused": {
+            "command": "python -m pytest -W error -q tests/uci412 tests/experiments",
+            "passed": 990,
+            "skipped": 3,
+            "exit_code": 0
+          },
+          "complementary": {
+            "command": "python -m pytest -W error -q --tb=short --ignore=tests/experiments --ignore=tests/uci412",
+            "passed": 1376,
+            "skipped": 0,
+            "exit_code": 0
+          },
+          "collected_union": 2369,
+          "passed_union": 2366,
+          "skipped_union": 3,
+          "failed_union": 0,
+          "qualification": "Two disjoint, completed runs cover the collected suite. Not a successful single monolithic full-suite execution."
+        },
+        "pre_merge_monolithic_attempt": {
+          "command": "python -m pytest -W error --tb=short",
+          "observed_passed_before_interrupt": 1653,
+          "elapsed_seconds": 3111.94,
+          "status": "MANUALLY_INTERRUPTED_KEYBOARD_INTERRUPT",
+          "exit_code": -1073741510,
+          "reported_full_suite_pass": false
+        },
+        "pre_merge_pip_check": "PASS",
+        "pre_merge_source_verification": "PASS",
+        "post_merge": {
+          "sha": "5b3709ee6273f1c9c4fbf2a007921e8b4a73af7f",
+          "isolated_worktree_clean": true,
+          "ai8r_regression": {
+            "passed": 22,
+            "exit_code": 0
+          },
+          "verify_sources": "PASS (4 hashes, 25-paper status census)",
+          "readiness": {
+            "status": "SCIENTIFIC_HOLD",
+            "unverified_fields": 16,
+            "local_gate": "REJECTED_AuthorizationError",
+            "exit_code": 2,
+            "authorization_granted": false,
+            "execution_permitted": false,
+            "source_rows_parsed": false,
+            "model_fitting_started": false
+          },
+          "protected_preflight": {
+            "exit_code": 2,
+            "expected_rejection": "Missing or unsafe local M3a authorization manifest in clean isolated worktree"
+          },
+          "maintainer_composite_result": "PASSED"
+        }
+      }
+    },
+    "AI-9": {
+      "engineering_status": "IN_PROGRESS",
+      "research_evaluation_status": "NOT_ESTABLISHED",
+      "focus": "Clinical vs routine-labs same-source incremental value only where admissible.",
+      "completed_slice": "AI-9.1 matched Clinical vs Clinical+Labs synthetic-only incremental-value comparison harness, JSON Schema, deterministic report and negative tests merged as PR #87; native Windows acceptance on exact head and merge SHA.",
+      "remaining": [
+        "Real same-source clinical-plus-labs incremental-value evidence not established; do not claim clinical superiority or fit under the AI-9.1 scope",
+        "Feature collection timing/semantics, adequacy, protected data and independent real research authorization remain separate AI-9.2 gates"
+      ],
+      "next_executable_step": "Close the accepted AI-9.1 engineering slice via this docs-only review. Scope AI-10.1 synthetic locked external-evaluation engineering next and final AI-12.2 report in parallel; real AI-9.2 stays conditional and not authorized by AI-9.1."
+    },
+    "AI-9.1": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "research_evaluation_status": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "focus": "Same-source matched synthetic Clinical vs Clinical+Labs five-vs-seven feature comparison, with same outer folds, fold-local selection/imputation/calibration, paired deltas, missingness, schema and bounded uncertainty. No real-data experiment or lab provider activation.",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/87",
+      "source_head_sha": "27fa6e57b2845d7dc4ae9ab20c17adab0a2d7733",
+      "merge_sha": "b21ca074e9ef609894354e6d0327c4b7cc717093",
+      "ci_on_head": {
+        "contract_validation": "success",
+        "audit_toolchain_validation": "success (Python 3.11 and 3.12)",
+        "mock_backend_validation": "success (Python 3.11 and 3.12)",
+        "synthetic_experiment_runner_validation": "success (Python 3.11 and 3.12)",
+        "total_green_jobs": 7
+      },
+      "maintainer_windows_verification": {
+        "provenance": "Maintainer-supplied Windows PowerShell 5.1 output; native tests not executed by documentation author. Actual post-merge JSON attached separately was independently hashed and checked.",
+        "interpreter": "Python 3.12.9; existing external pinned virtual environment; native Windows NTFS",
+        "reviewed_pr_head_sha": "27fa6e57b2845d7dc4ae9ab20c17adab0a2d7733",
+        "pre_merge": {
+          "pip_check": "PASS",
+          "source_integrity": "PASS (4 protected hashes; 25-paper census 9 green, 1 pink, 6 orange, 9 red)",
+          "native_windows_security": {
+            "status": "PASSED",
+            "steps_passed": 8,
+            "steps_total": 8
+          },
+          "focused_tests": {
+            "passed": 200,
+            "failed": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 60.22
+          },
+          "full_monolithic_suite": {
+            "command": "python -m pytest -W error -q -ra --tb=short",
+            "passed": 2597,
+            "skipped": 3,
+            "failed": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 6505.47,
+            "qualification": "Three Windows-specific tests skipped; their native ACL cases were covered by the separately passing 8/8 NTFS security suite."
+          },
+          "synthetic_external_reports": {
+            "count": 2,
+            "n_matched": 120,
+            "byte_identical": true,
+            "file_sha256": "6ebf36f021b4ddae0947a1cee508f40716be82dc47aaaa538173356c8a2f900a",
+            "canonical_report_sha256": "ed85b4f5ad7b47e90b2538022dd34277a8b593484d3fe47104ff83f236935f3c",
+            "json_schema": "PASS"
+          }
+        },
+        "post_merge": {
+          "checked_sha": "b21ca074e9ef609894354e6d0327c4b7cc717093",
+          "detached_clean_worktree": true,
+          "pip_check": "PASS",
+          "verify_sources": "PASS (4 protected hashes; 25-paper census unchanged)",
+          "native_windows_security": {
+            "status": "PASSED",
+            "steps_passed": 8,
+            "steps_total": 8
+          },
+          "focused_tests": {
+            "passed": 44,
+            "failed": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 11.31,
+            "modules": [
+              "tests/experiments/test_ai9_paired_synthetic.py",
+              "tests/contracts/test_ai9_paired_synthetic_schema.py"
+            ]
+          },
+          "report": {
+            "status": "SYNTHETIC_INCREMENTAL_VALUE_EXERCISE_COMPLETE",
+            "evidence_class": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+            "n_matched": 120,
+            "source": "IN_PROCESS_FABRICATED_DA_A2_ONLY",
+            "json_schema": "PASS",
+            "outer_sha256": "6ebf36f021b4ddae0947a1cee508f40716be82dc47aaaa538173356c8a2f900a",
+            "internal_sha256": "ed85b4f5ad7b47e90b2538022dd34277a8b593484d3fe47104ff83f236935f3c",
+            "replayed_bytes_match_pre_merge": true,
+            "canonical_digest_verified": true,
+            "clinical_use_authorized": false,
+            "real_data_execution_authorized": false,
+            "labs_route_activated": false
+          },
+          "final_worktree_clean": true,
+          "qualification": "No post-merge monolithic full-suite rerun; 2597 passed / 3 skipped is pre-merge exact PR-head evidence. Post-merge scope covered by 44 focused tests plus source/security/schema/report smoke."
+        }
+      },
+      "synthetic_paired_report": {
+        "matched_records": 120,
+        "positive_records": 89,
+        "negative_records": 31,
+        "labs_missing_counts": {
+          "chol": 25,
+          "fbs": 25
+        },
+        "clinical_only_roc_auc": 0.632113084450888,
+        "clinical_plus_labs_roc_auc": 0.5976803189561435,
+        "paired_roc_auc_delta_labs_minus_clinical": -0.0344327654947445,
+        "paired_bootstrap_roc_auc_95_interval": [
+          -0.07803552011598405,
+          0.002346864806089111
+        ],
+        "limitations": "Fictitious cohort; bootstrap conditional on fixed OOF predictions (no resampling/refit of model selection); these are not real clinical, external-validation, or new model development results."
+      },
+      "scope_limitations": [
+        "No real clinical-plus-labs model fit or activated labs route",
+        "Prior D-047 and M3a real internal exploratory outcomes are separate and incomparable across cohorts",
+        "Hungary external evaluation remains locked and not performed",
+        "Backend stays MOCK_SYNTHETIC; no clinical AI serving or approval"
+      ],
+      "closeout_document": "docs/research/next_phase/AI9_1_MERGE_AND_WINDOWS_ACCEPTANCE_2026_11_18.md",
+      "next_executable_step": "Human review/merge this documentation-only tracking PR. Proceed with independent AI-10.1 synthetic locked external-evaluation engineering and AI-12.2 research/graduation handoff in parallel. Keep AI-9.2 real-data conditions unchanged."
+    },
+    "AI-10": {
+      "engineering_status": "IN_PROGRESS",
+      "research_evaluation_status": "NOT_ESTABLISHED",
+      "focus": "Prespecified locked external transportability (Cleveland to Hungary) and independent source suitability.",
+      "completed_slice": "AI-10.1 synthetic-only locked external-site rehearsal, versioned fake cohorts, existing ExternalEvaluationLedger one-shot controls, strict JSON contract, CLI and negative tests merged as PR #90; native Windows exact-head and post-merge acceptance passed. No real Hungary data used.",
+      "remaining": [
+        "Real frozen Cleveland-to-Hungary external transportability remains unperformed, scientifically conditional and not authorized by AI-10.1",
+        "Clinical protocol and access, predictor and target mapping/timing, overlap evidence, missingness, sample-size/precision and frozen model validity remain independent research gates"
+      ],
+      "next_executable_step": "Complete AI-10.1 docs-only review/merge; progress AI-12.2 evidence-indexed graduation research reporting using existing Gate DA/PT, D-047 and M3a records. Keep any real external-validation decision separately gated."
+    },
+    "AI-10.1": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "research_evaluation_status": "SYNTHETIC_TRANSPORT_TEST_NOT_EXTERNAL_VALIDATION",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "focus": "Version-bound DA-A2 five-field fabricated development-to-fabricated shifted external-site rehearsal. Reuses existing locked evaluation primitive and protected one-shot ledger. Not real Hungary or real independent external validation.",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/90",
+      "reviewed_source_head_sha": "b5276717eb3cf45551141ec818beebfb291a0eff",
+      "merge_sha": "5786424593c5fa9387a1bf382b2233b02779de42",
+      "implementation_scope": {
+        "files_added": 6,
+        "existing_files_modified": 0,
+        "protected_source_files_modified": 0,
+        "real_hungary_source_accessed": false,
+        "existing_training_evaluation_provider_changed": false,
+        "backend_serving_changed": false
+      },
+      "github_ci_on_reviewed_head": {
+        "workflows_success": 4,
+        "total_green_jobs": 7,
+        "contract_validation": "SUCCESS",
+        "audit_toolchain_validation": "SUCCESS",
+        "mock_backend_validation": "SUCCESS (Python 3.11 + 3.12)",
+        "synthetic_experiment_runner_validation": "SUCCESS (Python 3.11 + 3.12)"
+      },
+      "maintainer_windows_verification": {
+        "provenance": "Maintainer-provided native Windows PowerShell 5.1 transcript; GitHub author did not run native Windows tests. Uploaded post-merge report bytes independently SHA-256 checked.",
+        "python": "3.12.9 (existing separately installed virtualenv)",
+        "pre_merge": {
+          "exact_reviewed_head_sha": "b5276717eb3cf45551141ec818beebfb291a0eff",
+          "clean_worktree": true,
+          "pip_check": "PASS",
+          "source_integrity": "PASS (4 protected hashes; source census 25 papers: 9 green, 1 pink, 6 orange, 9 red)",
+          "native_windows_security": {
+            "status": "PASSED",
+            "steps_passed": 8,
+            "steps_total": 8
+          },
+          "focused_tests": {
+            "passed": 18,
+            "failed": 0,
+            "seconds": 7.17,
+            "command": "python -m pytest -W error -q -ra --tb=short tests/experiments/test_ai10_synthetic_transport.py tests/contracts/test_ai10_synthetic_schema.py"
+          },
+          "full_monolithic_suite": {
+            "command": "python -m pytest -W error -q -ra --tb=short",
+            "passed": 2615,
+            "skipped": 3,
+            "failed": 0,
+            "exit_code": 0,
+            "seconds": 6063.69,
+            "qualifier": "Three platform-conditional native Windows ACL tests skipped; security validator separately passed 8/8."
+          },
+          "original_ad_hoc_schema_validation_error": "Prior PowerShell python -c verifier produced SyntaxError due to quoting; the success print after it was not accepted; independently checked attached JSON/schema, and a later standalone verifier passed post-merge."
+        },
+        "post_merge": {
+          "exact_merge_sha": "5786424593c5fa9387a1bf382b2233b02779de42",
+          "detached_clean_worktree": true,
+          "pip_check": "PASS",
+          "source_integrity": "PASS (same 4 protected hashes and 25-paper census)",
+          "native_windows_security": {
+            "status": "PASSED",
+            "steps_passed": 8,
+            "steps_total": 8
+          },
+          "focused_tests": {
+            "passed": 18,
+            "failed": 0,
+            "seconds": 7.4,
+            "command": "python -m pytest -W error -q -ra --tb=short tests/experiments/test_ai10_synthetic_transport.py tests/contracts/test_ai10_synthetic_schema.py"
+          },
+          "synthetic_cli": {
+            "status": "SYNTHETIC_LOCKED_SITE_EXERCISE_COMPLETE",
+            "cohort_origin": "LOCALLY_FABRICATED_ONLY",
+            "one_shot_ledger_status": "COMPLETED",
+            "one_shot_consumed": true
+          },
+          "standalone_report_verifier": {
+            "json_schema": "PASS",
+            "canonical_digest": "PASS",
+            "ledger": "COMPLETED (user's validator read private ledger)",
+            "synthetic_scope": "PASS",
+            "exit_code": 0
+          },
+          "report_file_sha256": "dea4674bf14ae5ff55a9c819f1d3f137c92a7eeda30915813a0bb1e2cad91f2d",
+          "report_canonical_sha256": "aee7535850b8c1bd4cb040164252a593bd82656b457f921382598766b6693c47",
+          "report_reproduced_pre_merge_bytes": true,
+          "final_worktree_clean": true,
+          "note": "Full monolithic 2615/3 was NOT rerun after merge; post-merge smoke comprised 18 targeted tests plus source/security/schema/digest/private-ledger checks."
+        }
+      },
+      "synthetic_report": {
+        "n_fabricated_development": 96,
+        "n_fabricated_external": 48,
+        "fake_external_positives": 35,
+        "fake_external_negatives": 13,
+        "seeded_invented_covariate_shift": "age +4 years, trestbps +7 mmHg (bounded); labels unchanged",
+        "selected_model_family": "l2_logistic_regression",
+        "panel_id": "da_a2_resting_v1",
+        "panel_contract_sha256": "c18ad4cd2cf08f6fefb2e340573760da7000bc1d8eb4ad38783b873c018e57b8",
+        "uncalibrated_roc_auc": 0.7692307692307693,
+        "uncalibrated_brier_score": 0.18266855964550913,
+        "transported_calibrated_roc_auc": 0.7692307692307693,
+        "transported_calibrated_brier_score": 0.17751924735231636,
+        "clinical_use_authorized": false,
+        "real_data_execution_authorized": false,
+        "real_external_validation_performed": false,
+        "real_hungary_accessed": false,
+        "note": "All numbers are fabricated synthetic-methods tests, not CAD external-validation estimates. Local fixture IDs and metadata digests do not establish real participant independence or authenticate model weights."
+      },
+      "limitations": [
+        "AI-10.1 is synthetic-only engineering; parent AI-10 real external-validation hypothesis remains NOT_ESTABLISHED",
+        "No protected actual patient data, real Hungary cohort or clinical service were tested",
+        "The existing local one-shot ledger is an engineering attempt tracker, not independent source or ethics verification",
+        "M2f Hungary protocol and all appropriate data/source/clinical approvals remain conditional and unchanged"
+      ],
+      "closeout_document": "docs/research/next_phase/AI10_1_MERGE_AND_WINDOWS_ACCEPTANCE_2026_11_18.md",
+      "next_executable_step": "Human review and merge this docs-only evidence tracker update; then execute AI-12.2 final research/graduation report evidence indexing. Keep real external clinical work on separate approved scientific gate."
+    },
+    "AI-11": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "research_evaluation_status": "NOT_ESTABLISHED",
+      "focus": "Integrated offline multi-model research interface and versioned backend handoff.",
+      "completed_slice": "AI-11.1 immutable synthetic-only registry/typed offline facade (#79) plus AI-11.2 read-only five-entry source-derived catalog/export/schema (#85) merged; AI-11.2 native Windows acceptance on b49df50. No HTTP/real-data provider activation.",
+      "remaining": [
+        "Scientific/real-data model validation and authorization not established",
+        "No production model-serving interface or patient use; backend only MOCK_SYNTHETIC",
+        "AI-9/AI-10 scientific comparison and AI-12 final reporting are separate milestones"
+      ],
+      "next_executable_step": "Continue independently scoped AI-9 / AI-10 / AI-12 scientific evidence and final documentation work under current source authorization gates; keep synthetic-only backend."
+    },
+    "AI-12": {
+      "engineering_status": "IN_PROGRESS",
+      "research_evaluation_status": "NOT_ESTABLISHED",
+      "focus": "Scientific reporting, documentation and graduation research handoff.",
+      "completed_slice": "AI-12.1 reproducible synthetic-only E2E evidence pack and cross-platform fixture comparison merged and locally smoke-accepted.",
+      "remaining": [
+        "Broader scientific reporting and graduation handoff not complete",
+        "No real-data evaluation, independent external validation or clinical sign-off established"
+      ],
+      "next_executable_step": "Review remaining AI-12 research-documentation requirements in a separate scoped proposal; maintain scientific holds."
+    },
+    "AI-8W": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "focus": "Repair AI-8 UCI-412 demo automatic Windows private temporary/trusted_bundles directory hardening without relaxing fail-closed ACL policies.",
+      "blocking_issue_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/issues/69",
+      "baseline_commit_sha": "ad885a259037259da9fd09c80d5698f3bc042b68",
+      "measured_local_baseline": {
+        "targeted_pytest_total": 98,
+        "passed": 83,
+        "failed": 2,
+        "errors": 13,
+        "secure_work_dir_demo_stages": "12/12",
+        "default_demo_status": "FAIL_CLOSED"
+      },
+      "exit_criteria": [
+        "`python -m ai uci412-demo --format text` passes with no manual --work-dir on maintainer Windows.",
+        "98 targeted cases and relevant full repository pytest -W error pass locally or any remaining failures are analyzed with actual evidence.",
+        "Windows ACL security/owner and symlink negative controls stay fail closed.",
+        "Linux GitHub Actions pass at exact reviewed PR head; repair PR merged.",
+        "Post-merge Windows checkout is safely updated, tests and both default and explicit secured-path CLI rerun and logged.",
+        "Only then update roadmap and JSON statuses to LOCALLY_ACCEPTED_ENGINEERING_ONLY."
+      ],
+      "next_executable_step": "AI-8R source-admissibility and safe local preflight engineering may start, without unapproved real-data training; preserve separate ignored-M3a-manifest test-isolation follow-up.",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/71",
+      "source_head_sha": "994b7e44c33a0a3c9d3cf45308163577d0a9bfda",
+      "merge_sha": "322b9749808113047525866c176ac4e34d5382a2",
+      "ci_on_head": {
+        "contract_validation": "success",
+        "audit_toolchain_validation": "success",
+        "mock_backend_validation": "success",
+        "synthetic_experiment_runner_validation": "success"
+      },
+      "evidence_grade": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "maintainer_windows_verification": {
+        "platform": "Windows win32 / NTFS",
+        "python": "3.12.9",
+        "pytest": "9.0.3",
+        "pr_head_sha": "994b7e44c33a0a3c9d3cf45308163577d0a9bfda",
+        "post_merge_main_sha": "322b9749808113047525866c176ac4e34d5382a2",
+        "pre_merge": {
+          "targeted_uci412": {
+            "collected": 98,
+            "passed": 98,
+            "failed": 0,
+            "errors": 0,
+            "exit_code": 0
+          },
+          "previous_failure_nodes": {
+            "collected": 2,
+            "passed": 2,
+            "exit_code": 0
+          },
+          "ai7_security_frozen_a": {
+            "collected": 174,
+            "passed": 171,
+            "skipped": 3,
+            "exit_code": 0
+          },
+          "full_suite_twice": {
+            "collected": 2347,
+            "passed": 2344,
+            "skipped": 3,
+            "failed": 0,
+            "exit_code_each": 0
+          },
+          "native_owner_rights_tests": "PASSED (not skipped)",
+          "default_cli": "12/12 twice with matching hash",
+          "explicit_private_root": "PASSED HMAC, safe pre-deserialization, input rejection, privacy"
+        },
+        "post_merge": {
+          "native_security_regressions": {
+            "collected": 4,
+            "passed": 4,
+            "skipped": 0,
+            "exit_code": 0
+          },
+          "full_suite_clean_isolated_worktree": {
+            "command": "python -m pytest -W error --tb=short",
+            "collected": 2347,
+            "passed": 2344,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 3,
+            "exit_code": 0,
+            "notes": "Exact merge SHA; isolated Windows worktree with no local M3a manifest."
+          },
+          "original_checkout_full_suite": {
+            "collected": 2347,
+            "passed": 2343,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 3,
+            "exit_code": 1,
+            "failure_node": "tests/uci412/test_safety.py::test_checked_in_authorization_template_authorizes_nothing",
+            "cause": "Assumes ignored local M3a authorization file must not exist; file exists in maintainer's original checkout.",
+            "data_protection": "Local manifest untouched and never inspected, committed, or uploaded."
+          },
+          "dependency_check": {
+            "command": "python -m pip check",
+            "result": "PASSED",
+            "exit_code": 0
+          },
+          "source_integrity_check": {
+            "command": "python scripts/verify_sources.py",
+            "result": "PASSED",
+            "exit_code": 0
+          },
+          "default_cli": {
+            "command": "python -m ai uci412-demo --format text",
+            "runs": 2,
+            "stages_each": "12/12",
+            "exit_codes": [
+              0,
+              0
+            ],
+            "report_sha256": "2f31c6049fba52d2ecd1f36fbe1abf1e8ce2e1129529853b3ce8059befcfafb5",
+            "hashes_match": true
+          },
+          "explicit_private_root": {
+            "command": "python -m ai uci412-demo --work-dir <secured-private-local-path> --format json",
+            "exit_code": 0,
+            "producer_authenticated": true,
+            "safe_for_pickle_deserialization": true,
+            "attestation_scheme": "hmac-sha256-local-producer-v1",
+            "malformed_input_rejected": true,
+            "local_path_not_disclosed": true
+          }
+        },
+        "limitations": [
+          "All demo/training data used for this acceptance are synthetic: no real CAD accuracy, calibration, clinical approval or serving authorization established.",
+          "Original checkout full suite has one known test-isolation conflict from a protected ignored local M3a manifest; clean isolated Windows worktree full suite passes on same merge SHA.",
+          "3 skipped cases on Windows are expected POSIX-only cases; native OWNER RIGHTS cases were run and passed."
+        ]
+      }
+    },
+    "AI-11.1": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "research_evaluation_status": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "focus": "Synthetic-only offline immutable research model registry, typed inference facade, secure local-bundle load and eight-stage research demo; backend serving stays MOCK_SYNTHETIC.",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/79",
+      "source_head_sha": "46d079088a2d6f741ce7d64843c920a420d322fa",
+      "merge_sha": "83f51f67792d55634c3eca4ff150bae732f75e2b",
+      "evidence": [
+        "PR #79 pre-merge Windows: 150 focused tests passed; native Windows ACL 8/8; source integrity and demo 8/8; 4/4 hosted workflows successful",
+        "At later integrated main 79edba255106653e321a9d0eb30d53ae5392afdc: maintainer Windows demo 8/8 and native security 8/8 passed",
+        "PR #82 Windows full suite covers included AI-11.1 code at tested PR head 75c6ab488dff2b5524c73be4a9e8e2ba165583de (2,531 passed, 3 skipped, 0 failures)"
+      ],
+      "qualification": "Post-merge integrated verification is on AI-12.1 merge SHA, NOT a separately reported run pinned to AI-11.1's earlier merge SHA 83f51f6.",
+      "next_executable_step": "Keep existing mock backend and research-only boundaries; scope AI-11.2 independently."
+    },
+    "AI-11.2": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "research_evaluation_status": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "focus": "Derived, immutable-source-bound five-entry research model catalog, versioned JSON Schema and no-overwrite external JSON exporter; contract/negative tests. No artifact loading or HTTP serving.",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/85",
+      "source_head_sha": "f5f5d5e9b08f5f930feb3275206c337545d7f318",
+      "merge_sha": "b49df50eb509b6daa8dad016f77c8cd6bfde7335",
+      "ci_on_head": {
+        "contract_validation": "success",
+        "audit_toolchain_validation": "success (Python 3.11 and 3.12)",
+        "mock_backend_validation": "success (Python 3.11 and 3.12)",
+        "synthetic_experiment_runner_validation": "success (Python 3.11 and 3.12)",
+        "total_green_jobs": 7
+      },
+      "maintainer_windows_verification": {
+        "provenance": "Maintainer-supplied Windows PowerShell evidence; not executed by documentation author.",
+        "interpreter": "Python 3.12.9, existing pinned environment; Windows PowerShell 5.1, native NTFS",
+        "reviewed_pr_head_sha": "f5f5d5e9b08f5f930feb3275206c337545d7f318",
+        "pre_merge": {
+          "pip_check": "PASS",
+          "focused_tests": {
+            "passed": 178,
+            "failed": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 51.22
+          },
+          "full_monolithic_suite": {
+            "passed": 2553,
+            "skipped": 3,
+            "failed": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 5853.69,
+            "command": "python -m pytest -W error -q -ra --tb=short"
+          },
+          "native_security": "8/8 PASSED",
+          "synthetic_demo": "8/8 PASSED",
+          "schema_contract_tests": "included in focused and full suite"
+        },
+        "post_merge": {
+          "checked_sha": "b49df50eb509b6daa8dad016f77c8cd6bfde7335",
+          "clean_detached_worktree": true,
+          "pip_check": "PASS",
+          "focused_tests": {
+            "passed": 57,
+            "failed": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 33.16
+          },
+          "source_integrity": "PASS (4 protected SHA-256 and 25-paper status census)",
+          "native_windows_security": "8/8 PASSED",
+          "synthetic_demo": "8/8 PASSED",
+          "catalog_real_export_schema_validation": "PASSED (Draft 2020-12)",
+          "catalog_export_reproduction": {
+            "count": 2,
+            "model_entries": 5,
+            "active_synthetic_offline_entries": 2,
+            "byte_identical": true,
+            "sha256": "5b0dbb39bf9e56238199f73ddb7936af12a1e8237ff527c36acad93a098cf3ec"
+          },
+          "synthetic_evidence_generation": {
+            "status": "SYNTHETIC_E2E_COMPLETE",
+            "stages_passed": 8,
+            "statuses": [
+              "ABSTAIN",
+              "ERROR",
+              "SYNTHETIC_RESULT",
+              "UNAVAILABLE"
+            ]
+          },
+          "same_commit_evidence_replay": {
+            "checked_sha": "b49df50eb509b6daa8dad016f77c8cd6bfde7335",
+            "same_source_commit": true,
+            "same_ai_tree": true,
+            "source_trees_clean": true,
+            "fixture_behavior": "MATCH",
+            "difference_count": 0,
+            "exact_file_bytes_equal": true,
+            "comparison_exit_code": 0,
+            "replay_pack_sha256": "ff96bd66a9059532486a0b0ac0a5d80fd51ec8e2e67e3a7efbd1a8550a45c725"
+          },
+          "final_worktree_clean": true,
+          "qualification": "No post-merge monolithic full-suite rerun; 2553/3 is pre-merge PR-head evidence. Same-commit replay is Windows repeatability, NOT a cross-OS MATCH claim."
+        }
+      },
+      "historical_linux_reference_comparison": {
+        "comparison_exit_code": 1,
+        "fixture_behavior": "DIFFERENT",
+        "total_differences": 70,
+        "within_tolerance": 53,
+        "environment": 9,
+        "artifact_bytes": 4,
+        "derived_digest": 3,
+        "invariant_mismatch": 1,
+        "invariant_mismatch_path": "/reproducibility/source/ai_tree",
+        "released_reference_source_sha": "b287713edda74c68e4793b80efef78cb5fb2ca39",
+        "released_reference_ai_tree_sha": "9d4ecc81816b1ffca80f8a5f36a724375ec536ab",
+        "source_change_explanation": "Between released Linux reference source and merged AI-11.2, GitHub confirms only one changed file under ai/: added ai/research_catalog.py (129 lines); changed source-tree identity is expected and strict-reference DIFFERENT is preserved.",
+        "qualification": "Not a cross-platform match; no comparator bypass, no altered published reference, and no claim of identical model artifacts or validated predictions."
+      },
+      "scope_limitations": [
+        "All tests use synthetic research fixtures. Registry-declared capabilities are not verified artifact capabilities.",
+        "Backend stays MOCK_SYNTHETIC; no new /v1 endpoint or real patient service.",
+        "UCI-412 scientific hold and source timing/feature semantics unresolved; Hungary locked, Gate PT and D-048 unchanged.",
+        "No independent medical performance, external validation or clinical approval established."
+      ],
+      "next_executable_step": "Human review and merge docs-only AI-11.2 acceptance ledger; AI-9/AI-10 and remaining AI-12 reporting are independently scoped and gated."
+    },
+    "AI-12.1": {
+      "engineering_status": "MERGED_ENGINEERING_COMPLETE_SYNTHETIC_ONLY",
+      "local_windows_acceptance": "LOCALLY_ACCEPTED_ENGINEERING_ONLY",
+      "research_evaluation_status": "SYNTHETIC_TEST_NOT_CLINICAL_EVIDENCE",
+      "clinical_validation_status": "NOT_ESTABLISHED",
+      "pr_url": "https://github.com/Muhammed-Fathi/CardioAssist-AI/pull/82",
+      "source_head_sha": "75c6ab488dff2b5524c73be4a9e8e2ba165583de",
+      "merge_sha": "79edba255106653e321a9d0eb30d53ae5392afdc",
+      "ci_on_head": {
+        "contract_validation": "success",
+        "audit_toolchain_validation": "success",
+        "mock_backend_validation": "success",
+        "synthetic_experiment_runner_validation": "success"
+      },
+      "focus": "Offline fixed synthetic 8-stage CAD research evidence pack/model card, versioned schema, security/refusal proof and measured Windows/Linux fixture comparison.",
+      "maintainer_windows_verification": {
+        "platform": "Windows win32 / native NTFS DACL",
+        "interpreter": "Python 3.12.9",
+        "checked_pr_head_sha": "75c6ab488dff2b5524c73be4a9e8e2ba165583de",
+        "pre_merge_full_suite": {
+          "command": "python -m pytest -W error -q -ra --tb=short",
+          "passed": 2531,
+          "skipped": 3,
+          "failed": 0,
+          "exit_code": 0,
+          "elapsed_seconds": 5341.58,
+          "qualification": "Full monolithic Windows suite was on reviewed PR head, not the later merge SHA."
+        },
+        "pre_merge_focused": {
+          "command": "python -m pytest -W error -q tests/experiments/test_research_evidence.py tests/contracts/test_research_evidence_schema.py tests/experiments/test_research_facade.py tests/backend/test_inference_provider.py",
+          "passed": 198,
+          "failed": 0,
+          "exit_code": 0
+        },
+        "pre_merge_native_security": {
+          "steps_passed": 8,
+          "steps_total": 8,
+          "status": "PASSED",
+          "mechanism": "windows_ntfs_win32_security_descriptor_dacl"
+        },
+        "pre_merge_reproducibility": {
+          "same_machine_independent_pack_outputs_byte_identical": true,
+          "linux_windows_fixture_behavior": "MATCH",
+          "legacy_report_only_comparison": "INDETERMINATE",
+          "member_artifact_hashes_equal": false
+        },
+        "post_merge": {
+          "checked_sha": "79edba255106653e321a9d0eb30d53ae5392afdc",
+          "detached_clean_worktree": true,
+          "pip_check": "PASS",
+          "verify_sources": "PASS (4 protected SHA-256 hashes, 25-paper status census)",
+          "native_windows_security": "8/8 PASSED",
+          "legacy_eight_stage_demo": "8/8 PASSED",
+          "synthetic_evidence_generation": {
+            "command": "python -W error -m ai.research_evidence --output <external-new-file>",
+            "status": "SYNTHETIC_E2E_COMPLETE",
+            "stages_passed": 8,
+            "pack_sha256": "ad59a2661a24540d5bacd3fc06c154fe362f6641804b11c80e6cb5e86f8a59a3"
+          },
+          "cross_platform_fixture_comparison": {
+            "command": "python -W error -m ai.research_evidence --compare <new-external-pack>",
+            "fixture_behavior": "MATCH",
+            "exit_code": 0,
+            "artifact_member_hashes_equal": false
+          },
+          "final_worktree_clean": true,
+          "qualification": "Maintainer-supplied Windows shell evidence, not re-executed by GitHub documentation author; smoke scope is source+security+demo+fixture compare, not a second post-merge full suite."
+        }
+      },
+      "cross_platform_comparison": {
+        "scope": "fixed synthetic fixtures, not identical model bytes or external clinical accuracy",
+        "result": "MATCH",
+        "numeric_within_tolerance": 53,
+        "environment_differences": 9,
+        "artifact_byte_differences": 4,
+        "derived_digest_differences": 3,
+        "absolute_tolerance": 1e-12,
+        "relative_tolerance": 1e-9,
+        "legacy_report_only_result": "INDETERMINATE (two digest fields; missing historical full preimage)",
+        "limitation": "Artifact and internal report hashes differ across platforms; no clinical validity or model equivalence proven."
+      },
+      "remaining": [
+        "D-048 and real-data research execution not authorized by this milestone",
+        "UCI-412 source-field eligibility remains SCIENTIFIC_HOLD; no external transportability or clinical sign-off",
+        "AI-11.2 and broader AI-12 graduation scientific reporting remain separate."
+      ],
+      "next_executable_step": "Human review of documentation-only closeout, merge tracking PR after CI; separately scope AI-11.2 and remaining reporting with source admissibility gates preserved."
+    }
+  },
+  "change_control": {
+    "for_each_completed_stage": "Record PR, merged_sha, exact CI SHA/status, maintainer's Windows HEAD/version, exact local commands and results (including errors and skips), demo output, engineering status, real-data evidence status, unresolved medical/source blockers, NEXT_EXECUTABLE_STEP. Never mark locally accepted without local evidence.",
+    "update_route": "Focused documentation PR, human review, merge; never silently rewrite historical approval records.",
+    "restrictions": [
+      "Do not change approvals/gates by updating this file",
+      "No real patient records, keys, model artifacts, or private source derivatives committed",
+      "Research score is not a clinically validated individual risk probability"
+    ],
+    "local_validation_policy": {
+      "mandatory": "Every milestone requires applicable maintainer-local post-merge Windows verification, in addition to code review and GitHub CI.",
+      "workflow": [
+        "Arena PR + Linux CI",
+        "Human review/merge",
+        "On Windows: check clean state and git pull --ff-only",
+        "Verify exact HEAD",
+        "Run relevant demo/CLI, negative/security tests and pytest -W error scope",
+        "Run full applicable repository suite where safely executable",
+        "Record command, version, status/exit, pass/fail/error/skip and repro evidence",
+        "Update MD + progress JSON via reviewable tracking PR"
+      ],
+      "failed_tests": "Record LOCAL_VALIDATION_FAILED and repair before local acceptance; engineering merged remains separately truthful.",
+      "docs_only": "Use local parse/format/link/data-schema checks; record NOT_APPLICABLE_WITH_REASON only when genuinely no executable checks apply.",
+      "safety": "No protected patient data/keys/bundles in GitHub CI, chats or repo; no weakening ACL verification or bypassing authorization.",
+      "last_locally_accepted_engineering_milestone": "AI-10.1",
+      "last_locally_accepted_main_sha": "5786424593c5fa9387a1bf382b2233b02779de42"
+    },
+    "last_locally_accepted_engineering_milestone": "AI-10.1",
+    "last_locally_accepted_main_sha": "5786424593c5fa9387a1bf382b2233b02779de42"
+  }
+}

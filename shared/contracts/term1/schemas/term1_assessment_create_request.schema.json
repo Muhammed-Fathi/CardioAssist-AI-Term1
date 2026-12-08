@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardioassist.local/contracts/term1/schemas/term1_assessment_create_request.schema.json",
+  "title": "term1_assessment_create_request.schema.json",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "assignment_id",
+    "health_profile_id",
+    "panel_id",
+    "panel_version",
+    "input_mode"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "v1"
+    },
+    "assignment_id": {
+      "type": "string",
+      "format": "uuid",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "health_profile_id": {
+      "type": "string",
+      "format": "uuid",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "panel_id": {
+      "const": "da_a2_resting_v1"
+    },
+    "panel_version": {
+      "const": "1.0.0"
+    },
+    "input_mode": {
+      "enum": [
+        "manual",
+        "ocr_confirmed"
+      ],
+      "description": "Strict XOR. 'manual' requires panel_input and a null ocr_source. 'ocr_confirmed' requires ocr_source and no caller-supplied panel_input; the five feature values are read server-side from the patient-confirmed extraction. SAFE_SCOPE answers 403 ocr_inference_not_authorized unless EXC-TERM1-OCR-DEMO-V1 is durably granted."
+    },
+    "panel_input": {
+      "type": "object",
+      "required": [
+        "inputs",
+        "units",
+        "missing_reasons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "type": "object"
+        },
+        "units": {
+          "type": "object"
+        },
+        "missing_reasons": {
+          "type": "object"
+        }
+      },
+      "description": "Required for 'manual'. For 'ocr_confirmed' it is accepted but IGNORED: the five feature values are read server-side from the patient-confirmed extraction, so no caller-supplied value can reach the snapshot."
+    },
+    "ocr_source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Identities only. It names WHICH confirmed extraction to read; it never carries feature values, so no caller can substitute panel inputs. The server re-reads and re-verifies every value and digest from durable rows.",
+      "required": [
+        "document_id",
+        "extraction_id",
+        "extraction_version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "extraction_id": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "extraction_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "attached_document_ids": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "reassessment_of_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "reassessment_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "input_mode": {
+            "const": "manual"
+          }
+        },
+        "required": [
+          "input_mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "panel_input"
+        ],
+        "properties": {
+          "ocr_source": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "input_mode": {
+            "const": "ocr_confirmed"
+          }
+        },
+        "required": [
+          "input_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "ocr_source": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

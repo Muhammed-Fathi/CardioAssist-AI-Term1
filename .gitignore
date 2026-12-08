@@ -1,0 +1,76 @@
+# Credentials and machine-local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*credentials*.json
+!docs/*credentials*.md
+
+# Python and model caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.venv-audit/
+.venv-experiments/
+.venv-rh04/
+.venv-build/
+.venv-ocr-worker/
+.venv-ai-worker/
+.venv-backend-dev/
+mlruns/
+lightning_logs/
+wandb/
+
+# Node, Flutter / frontend outputs
+node_modules/
+.next/
+.dart_tool/
+.flutter-plugins*
+build/
+dist/
+coverage/
+
+# Patient-level data, source datasets, generated model artifacts
+/data/
+**/datasets/
+**/raw_data/
+**/processed_data/
+**/checkpoints/
+**/model_artifacts/
+*.parquet
+*.feather
+*.xlsx
+*.xls
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.hdf5
+*.tfrecord
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+/var/
+*.log
+
+# Misc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Original source PPTX is intentionally held locally (too large for ordinary Git)
+research/source_materials/*.pptx

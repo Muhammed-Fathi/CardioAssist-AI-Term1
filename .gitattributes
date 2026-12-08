@@ -1,0 +1,33 @@
+* text=auto
+*.md text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.pdf binary
+*.xlsx binary
+
+# Preserve the published evidence-file bytes even on autocrlf checkouts.
+docs/research/ai12_1/*.json text eol=lf
+
+# RH-04 reviewed byte-level source bindings must be identical on Windows/Linux.
+# Do not relax the digest validator: keep these tracked source files LF on disk.
+research/intake/fixtures/offline_io.v1.json text eol=lf
+research/intake/fixtures/offline_demo_cards.v1.json text eol=lf
+shared/contracts/openapi.yaml text eol=lf
+shared/contracts/fixtures/index.json text eol=lf
+shared/contracts/registry/mock_model_registry.v1.json text eol=lf
+shared/contracts/fixtures/F-01-cad-tabular-valid-mock-clinical-v1.json text eol=lf
+research/schemas/rh04_synthetic_report.v1.schema.json text eol=lf
+
+# RH-02 / RH-06 validators bind this canonical register by raw SHA-256.
+# Windows autocrlf must not alter its reviewed Linux/Git blob bytes.
+docs/research/next_phase/RH02_SOURCE_QUESTION_REGISTER_2026_11_19.json text eol=lf
+
+# Track 2 C2 SAFE_SCOPE: the server-owned fixture allowlist manifest and the
+# generated DOC contract artifacts are byte-bound (SHA-256 allowlist + contract
+# drift test). Keep them LF on every platform; fixture images/PDFs are binary.
+backend/app/term1_c2_documents/fixtures/fixture_manifest.json text eol=lf
+backend/app/term1_c2_documents/fixtures/*.png binary
+backend/app/term1_c2_documents/fixtures/*.jpg binary
+backend/app/term1_c2_documents/contracts/*.json text eol=lf
+backend/app/term1_c2_documents/contracts/*.yaml text eol=lf
+backend/app/term1_c2_documents/contracts/schemas/*.json text eol=lf
