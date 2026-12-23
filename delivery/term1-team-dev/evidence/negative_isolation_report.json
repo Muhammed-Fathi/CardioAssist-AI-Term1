@@ -1,0 +1,71 @@
+{
+  "schema": "cardioassist.term1.team_dev_negative_isolation/v1",
+  "executed_at": "2026-12-23T10:42:09Z",
+  "platform": "linux",
+  "python": "3.11.2",
+  "status": "PASS",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "reject_inherited_foreign_database_url",
+      "outcome": "PASS",
+      "detail": "rc=2, foreign_db_created=False"
+    },
+    {
+      "check": "reject_inherited_ai_worker_var_without_value_leak",
+      "outcome": "PASS",
+      "detail": "rc=2, sentinel_leaked=False"
+    },
+    {
+      "check": "refuse_existing_run_root",
+      "outcome": "PASS",
+      "detail": "rc=2, marker_preserved=True"
+    },
+    {
+      "check": "refuse_existing_document_root",
+      "outcome": "PASS",
+      "detail": "rc=2, mode_before=0o755, mode_after=0o755"
+    },
+    {
+      "check": "refuse_shared_cardioassist_demo_docs",
+      "outcome": "PASS",
+      "detail": "rc=2, created=False"
+    },
+    {
+      "check": "refuse_repo_internal_run_root",
+      "outcome": "PASS",
+      "detail": "rc=2, created=False"
+    },
+    {
+      "check": "refuse_repo_internal_doc_root",
+      "outcome": "PASS",
+      "detail": "rc=2, created=False"
+    },
+    {
+      "check": "refuse_symlink_run_root",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "refuse_symlink_ancestor",
+      "outcome": "PASS",
+      "detail": "rc=2, child_created=False"
+    },
+    {
+      "check": "refuse_non_loopback_bind_host",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "occupied_port_refused_without_killing_listener",
+      "outcome": "PASS",
+      "detail": "rc=2, listener_alive=True, port_listening=True"
+    },
+    {
+      "check": "stop_refuses_unrelated_process",
+      "outcome": "PASS",
+      "detail": "rc=2, unrelated_pid_still_alive=True"
+    }
+  ]
+}

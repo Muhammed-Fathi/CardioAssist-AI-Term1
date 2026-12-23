@@ -1,0 +1,46 @@
+{
+  "schema": "cardioassist.term1.team_dev_db_provenance/v1",
+  "checked_at": "2026-12-23T10:42:00Z",
+  "alembic_heads": [
+    "20261202_10"
+  ],
+  "integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "table_count": 36,
+  "trigger_count": 42,
+  "barrier_trigger_present": true,
+  "a3_activation_state": {
+    "singleton": 1,
+    "state": "DISABLED",
+    "grant_id": null,
+    "revocation_epoch": 0
+  },
+  "inference_result_rows": 0,
+  "assessment_rows": 1,
+  "row_counts_nonzero": {
+    "a3_activation_state": 1,
+    "admin_bootstrap_record": 1,
+    "alembic_version": 1,
+    "assessment": 1,
+    "assessment_snapshot": 1,
+    "consent_record": 1,
+    "doctor_patient_assignment": 1,
+    "doctor_profile": 2,
+    "document_inflight_operation": 1,
+    "durable_idempotency": 7,
+    "health_profile": 1,
+    "identity_key_check": 3,
+    "inference_attempt": 1,
+    "invitation_attempt": 2,
+    "invitation_redemption": 1,
+    "login_attempt": 2,
+    "medical_document": 1,
+    "patient_identity": 1,
+    "patient_invitation": 1,
+    "patient_profile": 1,
+    "session": 8,
+    "user_account": 4,
+    "verified_visit": 1,
+    "workflow_audit_event": 24
+  }
+}
