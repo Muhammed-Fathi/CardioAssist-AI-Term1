@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "source_commit": "c8bec405b71f1377f7e356def9036d9dcf7e992b",
+  "source_tree": "dacebe2d2ade686760beb4b0ab8ec4cfc0858673",
+  "captured_from_url": "http://127.0.0.1:57731/openapi.json",
+  "served_openapi_wire_sha256": "4081f63a87143090b2dccfbb0163a74cd457c518296d2b3a93cec781b6ee8f93",
+  "openapi_current_json_sha256": "a717ff68c545ffeafef7ff8918c0d1fb1c9e6957717f131d3060960ab5a0481d",
+  "openapi_current_resolved_json_sha256": "71a9e5a2d1c3bec75341a390e0a68c24749217a4ba0604e9bdbbd708142c39de",
+  "historical_shell_openapi_path": "delivery/term1-shell/openapi.json",
+  "historical_shell_openapi_sha256": "f4b16e3584c59c946b0b830d72781ab15e07b4e19dd67975f8322a875e418c3c",
+  "historical_shell_operation_count": 45,
+  "historical_shell_path_count": 43,
+  "current_operation_count": 47,
+  "current_path_count": 45,
+  "exact_set_match_with_app_route_table": true,
+  "dangling_local_refs_in_resolved": [],
+  "added_operations_vs_historical_shell": [
+    {
+      "method": "GET",
+      "path": "/v1/doctor/assessments/{assessment_id}/scientific-read",
+      "operation_id": "get_v1_doctor_assessments_assessment_id_scientific-read"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/me/assessments/{assessment_id}/scientific-read",
+      "operation_id": "get_v1_me_assessments_assessment_id_scientific-read"
+    }
+  ],
+  "removed_operations_vs_historical_shell": [],
+  "known_served_openapi_quirks": [
+    {
+      "route": "GET /v1/me/assessments/{assessment_id}/scientific-read",
+      "quirk": "The served OpenAPI 200 response references term1_error.schema.json as a placeholder while the description documents the real two-arm IBEE union (Arm A: cardioassist.term1.explanation_presentation/v1; Arm B: cardioassist.term1.explanation_patient_b/v2). Treat the description and IBEE JSON Schemas under term1_explanations/schema/ as authoritative for the 200 body."
+    },
+    {
+      "route": "GET /v1/doctor/assessments/{assessment_id}/scientific-read",
+      "quirk": "The served OpenAPI does not declare the Authorization header parameter or the optional `language` query parameter (en | ar-EG) even though the live route handler requires Bearer auth and reads request.query_params.get('language')."
+    },
+    {
+      "route": "term1-c3-candidate routes",
+      "quirk": "Several C3 routes mounted via integrate_c3_candidate omit the Authorization header parameter in OpenAPI; every /v1 route except POST /v1/auth/login, POST /v1/patients/register, and legacy track-a/track-b routes requires Authorization: Bearer <token>."
+    }
+  ]
+}

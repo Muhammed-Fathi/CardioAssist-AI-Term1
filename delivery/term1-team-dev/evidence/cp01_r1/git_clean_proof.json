@@ -1,0 +1,17 @@
+{
+  "schema": "cardioassist.term1.cp01_r1_git_clean_proof/v1",
+  "executed_at": "2026-12-23T11:05:40Z",
+  "status": "PASS",
+  "ordinary_smoke_wrote_only_to_run_root": true,
+  "ordinary_negative_tests_wrote_outside_repo": true,
+  "restart_state_mode_posix": "0o600",
+  "tracked_evidence_before_equals_after": true,
+  "live_openapi_wire_sha256": "4081f63a87143090b2dccfbb0163a74cd457c518296d2b3a93cec781b6ee8f93",
+  "matches_frozen_cp01_wire_sha256": true,
+  "files_written_in_run_root_smoke_reports": [
+    "http_smoke_report.json",
+    "db_provenance_report.json",
+    "http_restart_persistence_report.json",
+    "synthetic_request_examples.json"
+  ]
+}

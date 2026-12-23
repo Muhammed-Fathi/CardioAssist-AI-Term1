@@ -1,0 +1,759 @@
+{
+  "schema": "cardioassist.term1.team_dev_http_smoke/v1",
+  "phase": "full",
+  "executed_at": "2026-12-23T10:42:00Z",
+  "base_url": "http://127.0.0.1:57731",
+  "run_id": "20261223T104143Z-f672e817",
+  "status": "PASS",
+  "passed": 65,
+  "failed": 0,
+  "checks": [
+    {
+      "step": "GET /openapi.json (47 ops / 45 paths)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200, ops=47, paths=45, cors=none"
+    },
+    {
+      "step": "no permissive CORS header emitted",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200, allow-origin=absent"
+    },
+    {
+      "step": "anonymous GET /v1/auth/me refused",
+      "outcome": "PASS",
+      "status_code": 401,
+      "detail": "HTTP 401 authentication_required"
+    },
+    {
+      "step": "bogus token GET /v1/auth/me refused",
+      "outcome": "PASS",
+      "status_code": 401,
+      "detail": "HTTP 401 invalid_session"
+    },
+    {
+      "step": "POST /v1/auth/login (admin)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 role=admin"
+    },
+    {
+      "step": "GET /v1/auth/me (admin)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 role=admin"
+    },
+    {
+      "step": "admin forbidden clinical read /v1/me/health-profile",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 admin_clinical_content_forbidden"
+    },
+    {
+      "step": "admin forbidden clinical read /v1/me/assessments",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 admin_clinical_content_forbidden"
+    },
+    {
+      "step": "admin forbidden clinical read /v1/me/documents",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 admin_clinical_content_forbidden"
+    },
+    {
+      "step": "admin forbidden clinical read /v1/doctor/patients",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 admin_clinical_content_forbidden"
+    },
+    {
+      "step": "POST /v1/admin/doctors",
+      "outcome": "PASS",
+      "status_code": 201,
+      "detail": "HTTP 201 password_change_required=true"
+    },
+    {
+      "step": "idempotency replay POST /v1/admin/doctors refuses secret redisclosure",
+      "outcome": "PASS",
+      "status_code": 409,
+      "detail": "HTTP 409 secret_not_redisclosable"
+    },
+    {
+      "step": "doctor temp-password login requires change",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 password_change_required=True"
+    },
+    {
+      "step": "doctor clinical call refused before password change",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 password_change_required"
+    },
+    {
+      "step": "POST /v1/me/password (doctor rotates one-time password)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 password_change_required=False"
+    },
+    {
+      "step": "doctor login with rotated password",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "POST /v1/doctor/verified-visits",
+      "outcome": "PASS",
+      "status_code": 201,
+      "detail": "HTTP 201 subject_label=DEMO-SUBJECT-761AE3BD"
+    },
+    {
+      "step": "idempotency replay POST /v1/doctor/verified-visits",
+      "outcome": "PASS",
+      "status_code": 201,
+      "detail": "HTTP 201 same_visit_id=True"
+    },
+    {
+      "step": "cross-account doctor visit read refused",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 visit_not_found"
+    },
+    {
+      "step": "POST /v1/doctor/verified-visits/{id}/invitations",
+      "outcome": "PASS",
+      "status_code": 201,
+      "detail": "HTTP 201 status=ACTIVE"
+    },
+    {
+      "step": "mismatched identifier registration refused",
+      "outcome": "PASS",
+      "status_code": 401,
+      "detail": "HTTP 401 invalid_invitation"
+    },
+    {
+      "step": "POST /v1/patients/register (exact match)",
+      "outcome": "PASS",
+      "status_code": 201,
+      "detail": "HTTP 201 assignment=e8de6f10-afae-4219-a7cc-3834a42db36b"
+    },
+    {
+      "step": "POST /v1/auth/login (patient)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "consumed invitation replay refused",
+      "outcome": "PASS",
+      "status_code": 401,
+      "detail": "HTTP 401 invalid_invitation"
+    },
+    {
+      "step": "GET /v1/me/assignments",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=1"
+    },
+    {
+      "step": "role guard: patient -> /v1/doctor/patients refused",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 forbidden"
+    },
+    {
+      "step": "role guard: patient -> /v1/admin/doctors refused",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 forbidden"
+    },
+    {
+      "step": "role guard: doctor -> /v1/me/health-profile refused",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 forbidden"
+    },
+    {
+      "step": "role guard: doctor -> /v1/admin/doctors refused",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 forbidden"
+    },
+    {
+      "step": "GET /v1/me/health-profile (empty state)",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 health_profile_not_found"
+    },
+    {
+      "step": "PATCH /v1/me/health-profile (manual COMPLETE)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 v=1"
+    },
+    {
+      "step": "prohibited clinical field refused",
+      "outcome": "PASS",
+      "status_code": 422,
+      "detail": "HTTP 422 prohibited_clinical_field"
+    },
+    {
+      "step": "POST /v1/assessments (SAFE_SCOPE persisted, no result)",
+      "outcome": "PASS",
+      "status_code": 201,
+      "detail": "HTTP 201 status=INFERENCE_UNAVAILABLE reason=real_ai_not_authorized"
+    },
+    {
+      "step": "ocr_confirmed assessment refused",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 ocr_inference_not_authorized"
+    },
+    {
+      "step": "GET /v1/assessments/{id} (patient status-only)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 status=INFERENCE_UNAVAILABLE research_output=None"
+    },
+    {
+      "step": "GET /v1/me/assessments",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=1"
+    },
+    {
+      "step": "cross-account doctor2 assessment detail refused",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 assessment_not_found"
+    },
+    {
+      "step": "GET /v1/doctor/patients",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=1"
+    },
+    {
+      "step": "GET /v1/doctor/assignments/{id}/assessments",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=0"
+    },
+    {
+      "step": "GET /v1/assessments/{id} (doctor snapshot, null score)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 status=INFERENCE_UNAVAILABLE"
+    },
+    {
+      "step": "GET /v1/doctor/assignments/{id}/history",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=1"
+    },
+    {
+      "step": "POST /v1/assessments/{id}/reviews refused (no result)",
+      "outcome": "PASS",
+      "status_code": 409,
+      "detail": "HTTP 409 review_transition_conflict"
+    },
+    {
+      "step": "GET /v1/me/history",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 items=1"
+    },
+    {
+      "step": "GET /v1/me/messages",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 items=0"
+    },
+    {
+      "step": "GET /v1/me/notifications",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 items=0"
+    },
+    {
+      "step": "GET /v1/me/documents",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 items=0"
+    },
+    {
+      "step": "POST /v1/me/documents (unlisted PDF rejected by allowlist)",
+      "outcome": "PASS",
+      "status_code": 422,
+      "detail": "HTTP 422 invalid_document_content"
+    },
+    {
+      "step": "POST /v1/me/documents (allowlisted fixture hits OCR boundary: worker_unavailable)",
+      "outcome": "PASS",
+      "status_code": 503,
+      "detail": "HTTP 503 worker_unavailable"
+    },
+    {
+      "step": "patient scientific-read default (Arm A STATUS_ONLY)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 schema_version=cardioassist.term1.explanation_presentation/v1 state=STATUS_ONLY"
+    },
+    {
+      "step": "patient scientific-read ar-EG (Arm A)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "patient scientific-read invalid language refused",
+      "outcome": "PASS",
+      "status_code": 422,
+      "detail": "HTTP 422 validation_failed"
+    },
+    {
+      "step": "patient scientific-read refuses doctor role",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 assessment_not_found"
+    },
+    {
+      "step": "patient scientific-read nonexistent assessment 404",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 assessment_not_found"
+    },
+    {
+      "step": "doctor scientific-read truthful no-result behavior",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 scientific_presentation=WITHHELD_NO_RESULT err="
+    },
+    {
+      "step": "doctor scientific-read cross-account refused",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 assessment_not_found"
+    },
+    {
+      "step": "doctor scientific-read refuses patient role",
+      "outcome": "PASS",
+      "status_code": 403,
+      "detail": "HTTP 403 forbidden"
+    },
+    {
+      "step": "GET /v1/me/sessions (doctor)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=2"
+    },
+    {
+      "step": "cross-account session revoke refused (404)",
+      "outcome": "PASS",
+      "status_code": 404,
+      "detail": "HTTP 404 not_found"
+    },
+    {
+      "step": "POST /v1/auth/refresh rotates session",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "old session token refused after refresh",
+      "outcome": "PASS",
+      "status_code": 401,
+      "detail": "HTTP 401 invalid_session"
+    },
+    {
+      "step": "new session token works after refresh",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "POST /v1/auth/logout",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "revoked session refused after logout",
+      "outcome": "PASS",
+      "status_code": 401,
+      "detail": "HTTP 401 invalid_session"
+    },
+    {
+      "step": "DB provenance: head=20261202_10, DISABLED, 0 inference_result rows",
+      "outcome": "PASS",
+      "status_code": null,
+      "detail": "head=['20261202_10'], results=0, assessments=1"
+    },
+    {
+      "step": "backend log contains zero leaked passwords/tokens/codes",
+      "outcome": "PASS",
+      "status_code": null,
+      "detail": "secret_found=False"
+    }
+  ],
+  "sanitized_examples": {
+    "auth_missing_header_401": {
+      "status": 401,
+      "body": {
+        "contract_version": "v1",
+        "error": {
+          "code": "authentication_required",
+          "message": "Provide a bearer session token."
+        }
+      }
+    },
+    "admin_login_200": {
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "user_id": "3787f037-9db5-43b1-b745-34a836b472fd",
+        "role": "admin",
+        "profile_id": null,
+        "session_token": "<REDACTED>",
+        "expires_at": "2026-12-23T18:41:57.871834Z",
+        "password_change_required": false
+      }
+    },
+    "auth_me_admin_200": {
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "user_id": "3787f037-9db5-43b1-b745-34a836b472fd",
+        "role": "admin",
+        "status": "ACTIVE",
+        "profile_id": null,
+        "password_change_required": false
+      }
+    },
+    "admin_create_doctor_201": {
+      "request": {
+        "email": "dev.doctor.937ed6f6@cardioassist.local",
+        "display_name": "Dev Doctor 937ed6f6",
+        "temp_password_policy": "one_time_secret"
+      },
+      "status": 201,
+      "body": {
+        "contract_version": "v1",
+        "doctor_id": "aafee834-deae-4e78-a9be-1908b44dd5c3",
+        "user_id": "59567982-41c8-444d-8fb5-0c7b37406f34",
+        "temp_secret": "<REDACTED>",
+        "role": "doctor"
+      }
+    },
+    "verified_visit_201": {
+      "request": {
+        "visit_ref": "VISIT-937ed6f6",
+        "subject_identifier": "DEMO-ID-24812",
+        "asserted_visit_at": "2026-11-25T10:00:00Z",
+        "attestation_code": "PRIOR_IN_PERSON_VISIT_DEMO"
+      },
+      "status": 201,
+      "body": {
+        "contract_version": "v1",
+        "visit_id": "83d72faf-56f4-4b56-ac98-06bb2b09920d",
+        "visit_ref": "VISIT-937ed6f6",
+        "subject_label": "DEMO-SUBJECT-761AE3BD",
+        "asserted_visit_at": "2026-11-25T10:00:00.000000Z",
+        "attested_at": "2026-12-23T10:41:59.663811Z",
+        "attestation_code": "PRIOR_IN_PERSON_VISIT_DEMO"
+      }
+    },
+    "invitation_201": {
+      "status": 201,
+      "body": {
+        "contract_version": "v1",
+        "invitation_id": "f3f7ffba-4616-4af9-9292-4f51c0e0d81a",
+        "visit_id": "83d72faf-56f4-4b56-ac98-06bb2b09920d",
+        "status": "ACTIVE",
+        "issued_at": "2026-12-23T10:41:59.679968Z",
+        "expires_at": "2026-12-24T10:41:59.679981Z",
+        "consumed_at": null,
+        "revoked_at": null,
+        "attempt_count": 0,
+        "max_attempts": 5,
+        "access_code": "<REDACTED>"
+      }
+    },
+    "patient_register_201": {
+      "request": {
+        "access_code": "<REDACTED>",
+        "identifier": "DEMO-ID-24812",
+        "email": "dev.patient.937ed6f6@cardioassist.local",
+        "password": "<REDACTED>",
+        "consent_ack": true
+      },
+      "status": 201,
+      "body": {
+        "contract_version": "v1",
+        "user_id": "9211c8cd-112b-4c1b-9852-1ed09a06dd32",
+        "patient_id": "9d4785ff-b790-47a4-be81-6d021b5bc3e5",
+        "assignment_id": "e8de6f10-afae-4219-a7cc-3834a42db36b",
+        "session_id": "4c48ae34-2d7c-4e83-93e5-96fdbd9083c6",
+        "session_token": "<REDACTED>",
+        "expires_at": "2026-12-23T18:41:59.858511Z",
+        "subject_label": "DEMO-SUBJECT-761AE3BD"
+      }
+    },
+    "health_profile_empty_404": {
+      "status": 404,
+      "body": {
+        "contract_version": "v1",
+        "error": {
+          "code": "health_profile_not_found",
+          "message": "The health profile was not found."
+        }
+      }
+    },
+    "health_profile_patch_200": {
+      "request": {
+        "contract_version": "v1",
+        "panel_id": "da_a2_resting_v1",
+        "panel_version": "1.0.0",
+        "inputs": {
+          "age": 58,
+          "sex": 1,
+          "cp": 4,
+          "trestbps": 140,
+          "restecg": 1
+        },
+        "units": {
+          "age": "years",
+          "trestbps": "mmHg"
+        },
+        "missing_reasons": {}
+      },
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "health_profile_id": "088632f2-1cbf-4718-8b96-8446e4db9b18",
+        "version_number": 1,
+        "status": "COMPLETE",
+        "panel_id": "da_a2_resting_v1",
+        "panel_version": "1.0.0",
+        "schema_version": "term1.c2.profile/v1",
+        "inputs": {
+          "age": 58,
+          "sex": 1,
+          "cp": 4,
+          "trestbps": 140,
+          "restecg": 1
+        },
+        "units": {
+          "age": "years",
+          "trestbps": "mmHg"
+        },
+        "missing_reasons": {},
+        "provenance": {
+          "source_contract_version": "term1.c2.intake/v1",
+          "source_kind": "synthetic_demo_patient_manual"
+        },
+        "profile_sha256": "f8a81158e75432bc8618264b473bf540936c867a8277d002d782fb87821e1dd1",
+        "created_at": "2026-12-23T10:42:00.032346Z"
+      }
+    },
+    "assessment_create_201": {
+      "request": {
+        "contract_version": "v1",
+        "assignment_id": "e8de6f10-afae-4219-a7cc-3834a42db36b",
+        "health_profile_id": "088632f2-1cbf-4718-8b96-8446e4db9b18",
+        "panel_id": "da_a2_resting_v1",
+        "panel_version": "1.0.0",
+        "input_mode": "manual",
+        "panel_input": {
+          "inputs": {
+            "age": 58,
+            "sex": 1,
+            "cp": 4,
+            "trestbps": 140,
+            "restecg": 1
+          },
+          "units": {
+            "age": "years",
+            "trestbps": "mmHg"
+          },
+          "missing_reasons": {}
+        }
+      },
+      "status": 201,
+      "body": {
+        "contract_version": "v1",
+        "assessment_id": "c55c613e-452d-4e42-bf1c-cdffd4efd774",
+        "assignment_id": "e8de6f10-afae-4219-a7cc-3834a42db36b",
+        "health_profile_id": "088632f2-1cbf-4718-8b96-8446e4db9b18",
+        "snapshot_id": "6c491762-7363-45c7-bae4-3ac1cd158687",
+        "snapshot_sha256": "fb9d5e27b86be80f991d369747e3ff3da8cd8267bc190162d09870a68ba4a174",
+        "panel_id": "da_a2_resting_v1",
+        "panel_version": "1.0.0",
+        "source_contract_version": "term1.c2.intake/v1",
+        "source_kind": "synthetic_demo_patient_manual",
+        "status": "INFERENCE_UNAVAILABLE",
+        "reason_code": "real_ai_not_authorized",
+        "attempt_id": "e1956c19-c20e-4897-bd99-4a0e2d19186f",
+        "review_state": "NOT_REVIEWED",
+        "created_at": "2026-12-23T10:42:00.045906Z"
+      }
+    },
+    "assessment_detail_patient_200": {
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "assessment_id": "c55c613e-452d-4e42-bf1c-cdffd4efd774",
+        "status": "INFERENCE_UNAVAILABLE",
+        "reason_code": "real_ai_not_authorized",
+        "created_at": "2026-12-23T10:42:00.045906Z",
+        "review_state": "NOT_REVIEWED",
+        "research_output": null
+      }
+    },
+    "doctor_patients_200": {
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "items": [
+          {
+            "assignment_id": "e8de6f10-afae-4219-a7cc-3834a42db36b",
+            "patient_label": "DEMO-SUBJECT-761AE3BD",
+            "active": true
+          }
+        ],
+        "next_cursor": null
+      }
+    },
+    "assessment_detail_doctor_200": {
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "assessment_id": "c55c613e-452d-4e42-bf1c-cdffd4efd774",
+        "assignment_id": "e8de6f10-afae-4219-a7cc-3834a42db36b",
+        "health_profile_id": "088632f2-1cbf-4718-8b96-8446e4db9b18",
+        "snapshot_id": "6c491762-7363-45c7-bae4-3ac1cd158687",
+        "snapshot_sha256": "fb9d5e27b86be80f991d369747e3ff3da8cd8267bc190162d09870a68ba4a174",
+        "panel_id": "da_a2_resting_v1",
+        "panel_version": "1.0.0",
+        "source_contract_version": "term1.c2.intake/v1",
+        "source_kind": "synthetic_demo_patient_manual",
+        "status": "INFERENCE_UNAVAILABLE",
+        "reason_code": "real_ai_not_authorized",
+        "inputs": {
+          "age": 58,
+          "sex": 1,
+          "cp": 4,
+          "trestbps": 140,
+          "restecg": 1
+        },
+        "units": {
+          "age": "years",
+          "trestbps": "mmHg"
+        },
+        "missing_reasons": {},
+        "attached_documents": [],
+        "review_state": "NOT_REVIEWED",
+        "review_version": 0,
+        "research_output": null,
+        "created_at": "2026-12-23T10:42:00.045906Z",
+        "updated_at": "2026-12-23T10:42:00.062495Z"
+      }
+    },
+    "review_refusal_no_result_409": {
+      "status": 409,
+      "body": {
+        "contract_version": "v1",
+        "error": {
+          "code": "review_transition_conflict",
+          "message": "The requested review transition is not permitted."
+        }
+      }
+    },
+    "document_upload_ocr_unavailable_503": {
+      "status": 503,
+      "body": {
+        "contract_version": "v1",
+        "error": {
+          "code": "worker_unavailable",
+          "message": "The isolated local inference or OCR worker is currently unavailable."
+        }
+      }
+    },
+    "patient_scientific_read_arm_a_200": {
+      "status": 200,
+      "body": {
+        "schema_version": "cardioassist.term1.explanation_presentation/v1",
+        "language": "en",
+        "direction": "ltr",
+        "knowledge_base_version": "cardioassist.term1.explanation_knowledge_base/v1",
+        "message_catalog_version": "cardioassist.term1.explanation_messages/v1",
+        "role": "patient",
+        "assessment": {
+          "status": "INFERENCE_UNAVAILABLE",
+          "reason_code": "real_ai_not_authorized",
+          "review": {
+            "state": "NOT_REVIEWED",
+            "version": 0,
+            "text": "Doctor review is pending. This presentation does not mean a doctor has accepted the result."
+          }
+        },
+        "binding": {},
+        "source": {
+          "kind": "synthetic_demo_patient_manual",
+          "mode": "manual",
+          "synthetic_demo": true,
+          "text": "Input provenance: manually entered for this educational prototype; it is not a clinician-verified measurement.",
+          "ocr_is_not_clinician_verified": false
+        },
+        "fixture_notice": "UPSTREAM PROVENANCE UNVERIFIED: this renderer cannot classify the scientific values as a model execution or a fabricated fixture without the trusted upstream evidence boundary.",
+        "content_review_notice": "Medical knowledge text requires appropriate clinical-content review before any real-world clinical use.",
+        "presentation_status": "PATIENT_DISPLAY_UNAUTHORIZED",
+        "patient_display_state": "STATUS_ONLY",
+        "status": {
+          "code": "patient_display_unauthorized",
+          "text": "Patient-facing display is not authorized in this checkpoint. This is a status-only presentation; no scientific score, raw model value, or attribution is displayed.",
+          "assessment_status": "INFERENCE_UNAVAILABLE",
+          "inference_text": "No scientific result is available. The model did not provide a result for this assessment, so no score or attribution is shown.",
+          "evidence_classification": {
+            "class": "UNVERIFIED_UPSTREAM_PROVENANCE",
+            "trusted_upstream": false,
+            "basis": "no_trusted_upstream_provenance_supplied"
+          }
+        },
+        "feature_explanations": [],
+        "overall_explanation": null,
+        "scientific": null,
+        "result_binding": null,
+        "notices": [
+          "Patient-facing display is not authorized in this checkpoint. This is a status-only presentation; no scientific score, raw model value, or attribution is displayed.",
+          "Medical knowledge text requires appropriate clinical-content review before any real-world clinical use."
+        ]
+      }
+    },
+    "doctor_scientific_read_no_result": {
+      "status": 200,
+      "body": {
+        "contract_version": "v1",
+        "assessment_id": "c55c613e-452d-4e42-bf1c-cdffd4efd774",
+        "assignment_id": "e8de6f10-afae-4219-a7cc-3834a42db36b",
+        "snapshot_id": "6c491762-7363-45c7-bae4-3ac1cd158687",
+        "snapshot_sha256": "fb9d5e27b86be80f991d369747e3ff3da8cd8267bc190162d09870a68ba4a174",
+        "status": "INFERENCE_UNAVAILABLE",
+        "review_state": "NOT_REVIEWED",
+        "review_version": 0,
+        "current_result_id": null,
+        "source_kind": "synthetic_demo_patient_manual",
+        "presentation_evidence_class": "STATUS_ONLY",
+        "evidence_is_trusted_upstream": false,
+        "evidence_basis": "no_scientific_payload",
+        "values_are_fabricated": null,
+        "scientific_presentation": "WITHHELD_NO_RESULT",
+        "research_output": null,
+        "explanations": null
+      }
+    }
+  }
+}

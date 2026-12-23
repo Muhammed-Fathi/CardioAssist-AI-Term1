@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "run_id": "20261223T110510Z-144834b0",
+  "run_root_outside_repo": true,
+  "no_reparse_ancestors": true,
+  "not_shared_demo_docs": true,
+  "private_permissions_verified": true,
+  "manifest_paths_canonical": true,
+  "runtime_env_validated": true,
+  "db_verification": {
+    "alembic_heads": [
+      "20261202_10"
+    ],
+    "integrity_check": "ok",
+    "foreign_key_violations": 0,
+    "barrier_trigger_present": true,
+    "a3_activation_state": "DISABLED",
+    "table_count": 36,
+    "trigger_count": 42,
+    "inference_result_rows": 0,
+    "assessment_rows": 0,
+    "user_account_rows": 1
+  }
+}
