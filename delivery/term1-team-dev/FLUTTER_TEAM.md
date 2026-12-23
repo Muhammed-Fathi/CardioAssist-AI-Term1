@@ -30,7 +30,7 @@ The SAFE_SCOPE backend binds **only to `127.0.0.1:<port>`** on your dev machine.
 
 - **Create assessment (`POST /v1/assessments`):**
   - Pass `assignment_id`, `health_profile_id`, `panel_id`, `panel_version`, `input_mode: "manual"`, and `panel_input`.
-  - Under SAFE_SCOPE, backend persists the assessment and returns **HTTP `201`** with `status: "INFERENCE_UNAVAILABLE"`, `reason_code: "real_ai_not_authorized"`, `review_state: "NOT_REVIEWED"`. Render this truthfully — **never** show a fabricated risk score or call legacy `/v1/track-a/cad-predict` / `/v1/track-b/cad-predict`.
+  - Under SAFE_SCOPE, backend persists the assessment and returns **HTTP `201`** with `status: "INFERENCE_UNAVAILABLE"`, `reason_code: "real_ai_not_authorized"`, `review_state: "NOT_REVIEWED"`. Render this truthfully — **never** show a fabricated risk score or call legacy `POST /v1/predictions/cad-tabular` or `POST /v1/monitoring/observations`.
 - **Detail & history:**
   - `GET /v1/assessments/{assessment_id}` → patient-scoped view (`research_output: null`).
   - `GET /v1/me/assessments` (or history route per `API_ENDPOINT_MATRIX.md`) → persisted list across restarts.
@@ -54,6 +54,6 @@ The SAFE_SCOPE backend binds **only to `127.0.0.1:<port>`** on your dev machine.
 ## 6. Strictly Out of Scope (Do Not Build)
 
 - Patient risk-score display/override, Arm B activation, or real AI claims
-- Legacy mock CAD routes (`track-a` / `track-b`) as assessment results
+- Legacy routes `POST /v1/predictions/cad-tabular` (`MOCK_SYNTHETIC`) or `POST /v1/monitoring/observations` as assessment results
 - Future appointments, medications, clinical alerts, wearable/device integrations
 - Realtime chat, push notifications, account deletion, or new backend endpoints

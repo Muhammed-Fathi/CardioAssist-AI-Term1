@@ -20,7 +20,14 @@ TEAM_DEV_DIR = SCRIPT_DIR.parent
 REPO_ROOT = TEAM_DEV_DIR.parents[1]
 
 FORBIDDEN_SUFFIXES = (".sqlite3", ".sqlite", ".db", ".env", ".pem", ".key", ".p12", ".pkl", ".joblib", ".onnx", ".pt", ".pth", ".log")
-FORBIDDEN_NAMES = {"credentials.json", "runtime.env", "backend.pid.json", "demo_state.json", ".env.demo"}
+FORBIDDEN_NAMES = {
+    "credentials.json",
+    "runtime.env",
+    "backend.pid.json",
+    "demo_state.json",
+    "smoke_restart_state.json",
+    ".env.demo",
+}
 FORBIDDEN_PARTS = {".venv", ".venv-backend-dev", "__pycache__", ".pytest_cache", "cardioassist-demo-docs", "var"}
 
 # Simple high-confidence secret pattern check (never matches redacted placeholders).
@@ -70,8 +77,14 @@ def main(argv: list[str] | None = None) -> int:
         "--out",
         default=str(TEAM_DEV_DIR / "CAI_CP01_Term1_Team_Dev_Review.zip"),
     )
+    parser.add_argument(
+        "--scan-report",
+        default=str(TEAM_DEV_DIR / "evidence" / "secret_scan_report.json"),
+        help="Path to write secret_scan_report.json (use evidence/cp01_r1/secret_scan_report.json to preserve prior CP01 evidence).",
+    )
     args = parser.parse_args(argv)
     out_zip = Path(args.out).resolve()
+    scan_path = Path(args.scan_report).resolve()
 
     candidates: list[Path] = []
     for path in sorted(TEAM_DEV_DIR.rglob("*")):
@@ -79,7 +92,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if path.resolve() == out_zip or path.suffix.lower() == ".zip":
             continue
-        if path.name in {"SHA256SUMS.txt", "secret_scan_report.json"}:
+        if path.resolve() == scan_path:
+            continue
+        if path.name == "SHA256SUMS.txt":
             continue
         if "__pycache__" in path.parts:
             continue
@@ -98,15 +113,14 @@ def main(argv: list[str] | None = None) -> int:
         "patterns_checked": [name for name, _ in SECRET_PATTERNS],
         "findings": findings,
     }
-    ev_dir = TEAM_DEV_DIR / "evidence"
-    ev_dir.mkdir(parents=True, exist_ok=True)
-    scan_path = ev_dir / "secret_scan_report.json"
+    scan_path.parent.mkdir(parents=True, exist_ok=True)
     scan_path.write_text(json.dumps(scan_report, indent=2) + "\n", encoding="utf-8")
     if findings:
         print(json.dumps(scan_report, indent=2), file=sys.stderr)
         return 1
 
-    candidates.append(scan_path)
+    if scan_path.is_relative_to(TEAM_DEV_DIR.resolve()):
+        candidates.append(scan_path)
     candidates.sort(key=lambda p: p.relative_to(TEAM_DEV_DIR).as_posix())
 
     # Write SHA256SUMS.txt covering every packaged handoff file (plus controlled requirements pins).

@@ -1,0 +1,48 @@
+{
+  "schema": "cardioassist.term1.team_dev_http_restart_persistence/v1",
+  "phase": "post-restart",
+  "executed_at": "2026-12-23T11:05:31Z",
+  "base_url": "http://127.0.0.1:35165",
+  "run_id": "20261223T110510Z-144834b0",
+  "status": "PASS",
+  "passed": 6,
+  "failed": 0,
+  "checks": [
+    {
+      "step": "post-restart patient login",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "post-restart health profile persisted",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "post-restart assessment persisted (INFERENCE_UNAVAILABLE)",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 status=INFERENCE_UNAVAILABLE"
+    },
+    {
+      "step": "post-restart history persisted",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "HTTP 200 count=1"
+    },
+    {
+      "step": "post-restart doctor history, assessment detail & empty review queue persisted",
+      "outcome": "PASS",
+      "status_code": 200,
+      "detail": "history=1, review_queue=0, detail_status=INFERENCE_UNAVAILABLE"
+    },
+    {
+      "step": "post-restart DB still SAFE_SCOPE (0 result rows, DISABLED)",
+      "outcome": "PASS",
+      "status_code": null,
+      "detail": "results=0, assessments=1"
+    }
+  ]
+}

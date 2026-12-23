@@ -52,6 +52,8 @@ py -3.11 -m venv .venv-backend-dev
 - Never uses shared `%TEMP%\cardioassist-demo-docs` and never touches any operational F6-08 installation or database.
 - Generated local synthetic admin credentials are written only to `<RUN_ROOT>\credentials.json` with user-only ACL and are never printed to stdout/evidence.
 - Bind is locked to `127.0.0.1` only. Do **not** bind `0.0.0.0` or add firewall rules.
+- `smoke` enforces loopback `http://127.0.0.1:<port>` matching the active run (no proxies, no redirects) and writes reports + credential-bearing `smoke_restart_state.json` strictly inside `<RUN_ROOT>` (protected ACL), leaving Git clean.
+- Legacy routes `POST /v1/predictions/cad-tabular` and `POST /v1/monitoring/observations` are **not** substitutes for real assessment results.
 
 ## Pending Owner Verification Checklist (Windows)
 

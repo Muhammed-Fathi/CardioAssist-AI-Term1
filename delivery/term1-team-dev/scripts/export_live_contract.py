@@ -19,13 +19,34 @@ from pathlib import Path
 import subprocess
 import sys
 from typing import Any
-from urllib.request import urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEAM_DEV_DIR = SCRIPT_DIR.parent
 REPO_ROOT = TEAM_DEV_DIR.parents[1]
 SHELL_OPENAPI = REPO_ROOT / "delivery" / "term1-shell" / "openapi.json"
 METHODS = ("get", "post", "put", "patch", "delete")
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        raise RuntimeError(f"Refusing unexpected HTTP redirect ({code}) during OpenAPI export.")
+
+
+def _validate_loopback_url(base_url: str) -> str:
+    parsed = urlsplit(str(base_url).strip())
+    if parsed.scheme != "http" or parsed.hostname != "127.0.0.1":
+        raise SystemExit(
+            f"Refusing non-loopback --base-url '{base_url}': only http://127.0.0.1:<port> is allowed."
+        )
+    if parsed.username is not None or parsed.password is not None:
+        raise SystemExit("Refusing --base-url with embedded userinfo.")
+    if parsed.port is None or not (1 <= parsed.port <= 65535):
+        raise SystemExit("--base-url must specify an explicit port in 1..65535.")
+    if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise SystemExit("--base-url must not include path, query, or fragment.")
+    return f"http://127.0.0.1:{parsed.port}"
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -92,10 +113,17 @@ def _deref(node: Any, root: dict[str, Any], active: frozenset[str] = frozenset()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base-url", required=True)
+    parser.add_argument(
+        "--out-diff",
+        default=str(TEAM_DEV_DIR / "evidence" / "api_inventory_diff.json"),
+        help="Path to write api_inventory_diff.json.",
+    )
     args = parser.parse_args(argv)
 
-    url = args.base_url.rstrip("/") + "/openapi.json"
-    with urlopen(url, timeout=10.0) as resp:  # noqa: S310 - caller passes local loopback URL
+    canonical_base = _validate_loopback_url(args.base_url)
+    url = canonical_base + "/openapi.json"
+    opener = build_opener(ProxyHandler({}), _NoRedirectHandler())
+    with opener.open(Request(url, method="GET"), timeout=10.0) as resp:  # noqa: S310 - strictly loopback 127.0.0.1, no proxy/redirects
         if resp.status != 200:
             raise SystemExit(f"GET {url} returned HTTP {resp.status}")
         raw_bytes = resp.read()
@@ -221,16 +249,16 @@ def main(argv: list[str] | None = None) -> int:
                 "quirk": (
                     "Several C3 routes mounted via integrate_c3_candidate omit the Authorization "
                     "header parameter in OpenAPI; every /v1 route except POST /v1/auth/login, "
-                    "POST /v1/patients/register, and legacy track-a/track-b routes requires "
-                    "Authorization: Bearer <token>."
+                    "POST /v1/patients/register, and legacy routes POST /v1/predictions/cad-tabular "
+                    "and POST /v1/monitoring/observations requires Authorization: Bearer <token>. "
+                    "Neither legacy route substitutes for a real Term 1 assessment result."
                 ),
             },
         ],
     }
 
-    ev_dir = TEAM_DEV_DIR / "evidence"
-    ev_dir.mkdir(parents=True, exist_ok=True)
-    diff_path = ev_dir / "api_inventory_diff.json"
+    diff_path = Path(args.out_diff)
+    diff_path.parent.mkdir(parents=True, exist_ok=True)
     diff_path.write_text(json.dumps(diff_report, indent=2) + "\n", encoding="utf-8")
 
     print(

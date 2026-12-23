@@ -13,6 +13,9 @@ param(
     [string]$RunRoot = "",
     [int]$Port = 0,
     [string]$BaseUrl = "",
+    [ValidateSet("full", "post-restart")]
+    [string]$Phase = "full",
+    [string]$ReportDir = "",
     [string]$PythonExe = "",
     [string]$VenvPath = ".venv-backend-dev"
 )
@@ -79,7 +82,8 @@ try {
         }
         "smoke" {
             if (-not $RunRoot -or -not $BaseUrl) { throw "-RunRoot and -BaseUrl are required for 'smoke'." }
-            $ArgsList = @("delivery\term1-team-dev\scripts\http_smoke_and_regression.py", "--run-root", $RunRoot, "--base-url", $BaseUrl)
+            $ArgsList = @("delivery\term1-team-dev\scripts\http_smoke_and_regression.py", "--run-root", $RunRoot, "--base-url", $BaseUrl, "--phase", $Phase)
+            if ($ReportDir) { $ArgsList += @("--report-dir", $ReportDir) }
         }
         "negative-tests" {
             $ArgsList = @("delivery\term1-team-dev\scripts\negative_isolation_tests.py")

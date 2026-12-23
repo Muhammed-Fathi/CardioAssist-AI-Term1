@@ -9,7 +9,7 @@ The FastAPI backend intentionally disables CORS, `/docs`, and `/redoc`, and bind
 ## 2. Authentication & Session Rules
 
 - `POST /v1/auth/login` with `{ email, password }` → returns `session_token`, `user_id`, `role`, `expires_at`, `password_change_required`.
-- Pass `Authorization: Bearer <session_token>` on **all** `/v1` routes except `POST /v1/auth/login`, `POST /v1/patients/register`, and legacy track-a/track-b routes.
+- Pass `Authorization: Bearer <session_token>` on **all** `/v1` routes except `POST /v1/auth/login`, `POST /v1/patients/register`, `POST /v1/predictions/cad-tabular`, and `POST /v1/monitoring/observations`.
 - **No cookie sessions** are used; store the bearer token in memory (or session-scoped client state), never log it, and clear it on logout (`POST /v1/auth/logout`).
 - **One-time temp password rotation:** Newly provisioned doctors (`POST /v1/admin/doctors`) receive a one-time `temp_secret` and `password_change_required: true`. Force immediate password change via `POST /v1/auth/password/change` before accessing clinical workflows. Replaying `POST /v1/admin/doctors` with the same `Idempotency-Key` returns **`409 secret_not_redisclosable`** by design — handle gracefully without retrying infinitely.
 - Session management: `GET /v1/auth/me`, `POST /v1/auth/refresh`, `POST /v1/auth/logout`.
@@ -46,7 +46,7 @@ The FastAPI backend intentionally disables CORS, `/docs`, and `/redoc`, and bind
 ## 6. Strictly Out of Scope (Do Not Build)
 
 - Real AI inference / model activation / Arm B patient-display toggles
-- Treating `POST /v1/track-a/cad-predict` or `/v1/track-b/cad-predict` as assessment results (legacy mocks only)
+- Treating legacy routes `POST /v1/predictions/cad-tabular` (`MOCK_SYNTHETIC`) or `POST /v1/monitoring/observations` (separate legacy Track-B monitoring write) as real assessment results
 - Future appointments, medications, clinical alerts, real medical device streams
 - Realtime WebSocket chat, push notifications, account deletion
 - Any new backend endpoints or schema changes

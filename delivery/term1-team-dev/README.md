@@ -45,7 +45,7 @@ This directory is the **isolated developer-runtime and live-contract handoff** f
 
 ## Non-Negotiable Safety Boundaries
 
-- **SAFE_SCOPE only:** `a3_activation_state` stays `DISABLED`. Manual assessments return HTTP `201` with `status: "INFERENCE_UNAVAILABLE"`, `reason_code: "real_ai_not_authorized"`, and **0** `inference_result` rows. Legacy mock CAD routes (`POST /v1/track-a/cad-predict`, `POST /v1/track-b/cad-predict`) are **not** substitutes for assessment results.
+- **SAFE_SCOPE only:** `a3_activation_state` stays `DISABLED`. Manual assessments return HTTP `201` with `status: "INFERENCE_UNAVAILABLE"`, `reason_code: "real_ai_not_authorized"`, and **0** `inference_result` rows. Legacy routes (`POST /v1/predictions/cad-tabular`, deterministic `MOCK_SYNTHETIC`, and `POST /v1/monitoring/observations`, separate legacy Track-B monitoring write) are **not** substitutes for real assessment results.
 - **No OCR worker bundled:** Document upload (`POST /v1/me/documents`) validates against a server-owned SHA-256 synthetic fixture allowlist before calling the loopback OCR worker; unlisted PDFs return `422 invalid_document_content`, and allowlisted synthetic files (e.g., `resting_text.pdf`) return `503 worker_unavailable` when no worker is running.
 - **Loopback-only binding:** Runtime refuses non-`127.0.0.1` hosts, rejects inherited `CARDIOASSIST_*` env vars, refuses repo-internal/shared/existing/symlink paths, generates fresh local secrets (`0700`/`0600` POSIX; NTFS DACL on Windows), and stops only the PID it created.
 - **Streamlit dashboard unchanged:** `delivery/term1-dashboard/` remains the bilingual Term 1 reference UI.

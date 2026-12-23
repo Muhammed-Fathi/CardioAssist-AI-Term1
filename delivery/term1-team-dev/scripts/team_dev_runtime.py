@@ -44,8 +44,9 @@ import sys
 import tempfile
 import time
 from typing import Any
-from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEAM_DEV_DIR = SCRIPT_DIR.parent
@@ -85,6 +86,31 @@ EXPECTED_OPENAPI_PATHS = 45
 SHARED_DEMO_DOC_NAME = "cardioassist-demo-docs"
 ALLOWED_BIND_HOST = "127.0.0.1"
 RUN_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{3,47}$")
+MANIFEST_SCHEMA = "cardioassist.term1.team_dev_run/v1"
+PID_SCHEMA = "cardioassist.term1.team_dev_pid/v1"
+
+ALLOWED_RUNTIME_ENV_KEYS = frozenset({
+    "CARDIOASSIST_DATABASE_URL",
+    "CARDIOASSIST_IDENTITY_MATCH_KEY",
+    "CARDIOASSIST_SUBJECT_KEY",
+    "CARDIOASSIST_PEPPER",
+    "CARDIOASSIST_ADMIN_BOOTSTRAP_SECRET",
+    "CARDIOASSIST_IDENTITY_KEY_ID",
+    "CARDIOASSIST_PRIVATE_DOC_DIR",
+    "CARDIOASSIST_OCR_WORKER_URL",
+    "CARDIOASSIST_OCR_IPC_TOKEN",
+})
+
+REQUIRED_SERVER_ENV_KEYS = (
+    "CARDIOASSIST_DATABASE_URL",
+    "CARDIOASSIST_IDENTITY_MATCH_KEY",
+    "CARDIOASSIST_SUBJECT_KEY",
+    "CARDIOASSIST_PEPPER",
+    "CARDIOASSIST_IDENTITY_KEY_ID",
+    "CARDIOASSIST_PRIVATE_DOC_DIR",
+    "CARDIOASSIST_OCR_WORKER_URL",
+    "CARDIOASSIST_OCR_IPC_TOKEN",
+)
 
 # Variables forbidden in the inherited environment before setup/start/up.
 FORBIDDEN_ENV_PREFIX = "CARDIOASSIST_"
@@ -301,14 +327,109 @@ def _bootstrap_secret_hex() -> str:
     return text.encode("ascii").hex()
 
 
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Refuse all HTTP redirects so loopback requests never escape to another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        raise IsolationError(
+            f"Refusing unexpected HTTP redirect ({code}) from loopback request."
+        )
+
+
+def _loopback_opener():
+    return build_opener(ProxyHandler({}), _NoRedirectHandler())
+
+
+def _validate_loopback_base_url(url: str, *, label: str = "URL") -> tuple[str, int, str]:
+    """Validate URL is strictly http://127.0.0.1:<port> with no userinfo/path/query/fragment."""
+    raw = str(url).strip()
+    if not raw or any(ch.isspace() for ch in raw):
+        raise IsolationError(f"Invalid {label}: empty or contains whitespace.")
+    parsed = urlsplit(raw)
+    if parsed.scheme != "http":
+        raise IsolationError(f"Refusing {label} scheme '{parsed.scheme}': only 'http' is allowed.")
+    if parsed.username is not None or parsed.password is not None:
+        raise IsolationError(f"Refusing {label} with embedded userinfo.")
+    if parsed.hostname != ALLOWED_BIND_HOST:
+        raise IsolationError(
+            f"Refusing non-loopback {label} host '{parsed.hostname}': only '{ALLOWED_BIND_HOST}' is allowed."
+        )
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise IsolationError(f"Invalid port in {label}: {exc}") from exc
+    if port is None or not (1 <= port <= 65535):
+        raise IsolationError(f"{label} must specify an explicit port in 1..65535.")
+    if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise IsolationError(
+            f"Refusing {label} with unexpected path/query/fragment; expected http://{ALLOWED_BIND_HOST}:{port}."
+        )
+    canonical = f"http://{ALLOWED_BIND_HOST}:{port}"
+    return ALLOWED_BIND_HOST, port, canonical
+
+
+def _validate_runtime_env_file(
+    env_file: Path,
+    *,
+    expected_db_file: Path,
+    expected_doc_root: Path,
+) -> dict[str, str]:
+    """Read and strictly validate runtime.env path, ACL, keys, DB URL, doc root, and OCR URL."""
+    _assert_no_reparse_ancestors(env_file)
+    if not env_file.is_file() or is_reparse_or_symlink(env_file):
+        raise IsolationError(f"runtime.env missing or is a symlink/reparse point: '{env_file}'.")
+    _verify_private_file(env_file)
+    values = _read_kv_file(env_file)
+
+    unexpected_keys = sorted(
+        k for k in values if k.upper().startswith(FORBIDDEN_ENV_PREFIX) and k not in ALLOWED_RUNTIME_ENV_KEYS
+    )
+    if unexpected_keys:
+        raise IsolationError(
+            "runtime.env contains disallowed CardioAssist key(s): " + ", ".join(unexpected_keys)
+        )
+    _assert_no_activation_vars(values)
+
+    for key in REQUIRED_SERVER_ENV_KEYS:
+        if not values.get(key):
+            raise IsolationError(f"runtime.env is missing required key '{key}'.")
+
+    expected_db_url = _sqlite_url(expected_db_file)
+    if values["CARDIOASSIST_DATABASE_URL"] != expected_db_url:
+        raise IsolationError(
+            "runtime.env CARDIOASSIST_DATABASE_URL does not match canonical manifest DB path."
+        )
+
+    doc_dir = Path(os.path.abspath(values["CARDIOASSIST_PRIVATE_DOC_DIR"]))
+    _assert_no_reparse_ancestors(doc_dir)
+    _assert_outside_repo(doc_dir, label="runtime.env CARDIOASSIST_PRIVATE_DOC_DIR")
+    _assert_not_shared_demo_docs(doc_dir)
+    if not paths_equal_platform(doc_dir.resolve(), expected_doc_root.resolve()):
+        raise IsolationError(
+            "runtime.env CARDIOASSIST_PRIVATE_DOC_DIR does not match manifest doc_root."
+        )
+
+    _validate_loopback_base_url(
+        values["CARDIOASSIST_OCR_WORKER_URL"], label="CARDIOASSIST_OCR_WORKER_URL"
+    )
+    return values
+
+
 def _read_kv_file(path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
+        if not stripped or stripped.startswith("#"):
             continue
+        if "=" not in stripped:
+            raise IsolationError(f"Malformed line {lineno} in '{path.name}' (missing '=').")
         k, _, v = stripped.partition("=")
-        values[k.strip()] = v.strip()
+        key = k.strip()
+        if not key or not re.match(r"^[A-Z0-9_]+$", key):
+            raise IsolationError(f"Invalid key syntax at line {lineno} in '{path.name}'.")
+        if key in values:
+            raise IsolationError(f"Duplicate key '{key}' at line {lineno} in '{path.name}'.")
+        values[key] = v.strip()
     return values
 
 
@@ -446,7 +567,8 @@ def _verify_doc_dir_policy(doc_root: Path) -> None:
     store.verify_access_policy()
 
 
-def _process_cmdline(pid: int) -> str | None:
+def _process_argv(pid: int) -> list[str] | None:
+    """Return exact argv token list for a running process (best effort on Windows)."""
     if pid <= 0:
         return None
     if not is_windows_runtime():
@@ -454,32 +576,105 @@ def _process_cmdline(pid: int) -> str | None:
         if proc_cmd.exists():
             try:
                 raw = proc_cmd.read_bytes()
-                return raw.replace(b"\x00", b" ").decode("utf-8", errors="replace").strip()
+                parts = [p.decode("utf-8", errors="replace") for p in raw.split(b"\x00") if p]
+                return parts or None
             except OSError:
                 return None
         try:
+            import shlex
+
             res = subprocess.run(
                 ["ps", "-p", str(pid), "-o", "command="],
                 capture_output=True,
                 text=True,
                 timeout=5,
             )
-            return res.stdout.strip() or None
+            line = res.stdout.strip()
+            return shlex.split(line) if line else None
         except Exception:
             return None
-    # Windows: inspect via CIM (read-only)
     try:
-        ps_cmd = (
-            f"(Get-CimInstance Win32_Process -Filter \"ProcessId={int(pid)}\").CommandLine"
-        )
+        import shlex
+
+        ps_cmd = f"(Get-CimInstance Win32_Process -Filter \"ProcessId={int(pid)}\").CommandLine"
         res = subprocess.run(
             ["powershell.exe", "-NoProfile", "-Command", ps_cmd],
             capture_output=True,
             text=True,
             timeout=10,
         )
-        return res.stdout.strip() or None
+        line = res.stdout.strip()
+        if not line:
+            return None
+        return [tok.strip('"') for tok in shlex.split(line, posix=False)]
     except Exception:
+        return None
+
+
+def _process_cmdline(pid: int) -> str | None:
+    argv = _process_argv(pid)
+    return " ".join(argv) if argv else None
+
+
+def _process_start_token(pid: int) -> str | None:
+    """Return a monotonic/creation-time token distinguishing reused PIDs."""
+    if pid <= 0:
+        return None
+    if not is_windows_runtime():
+        stat_file = Path(f"/proc/{pid}/stat")
+        if stat_file.exists():
+            try:
+                text = stat_file.read_text(encoding="utf-8", errors="replace")
+                # Format: pid (comm) state ppid ... field22=starttime
+                rparen = text.rfind(")")
+                if rparen == -1:
+                    return None
+                rest = text[rparen + 2 :].split()
+                # rest[0] is field 3 (state); field 22 (starttime) is rest[19].
+                if len(rest) >= 20:
+                    return f"linux-starttime:{rest[19]}"
+            except OSError:
+                return None
+        return None
+    # Windows: GetProcessTimes creation FILETIME as 64-bit integer.
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+        if not handle:
+            return None
+        try:
+            class _FILETIME(ctypes.Structure):
+                _fields_ = [("dwLowDateTime", ctypes.c_uint32), ("dwHighDateTime", ctypes.c_uint32)]
+
+            creation = _FILETIME()
+            exit_t = _FILETIME()
+            kernel_t = _FILETIME()
+            user_t = _FILETIME()
+            ok = kernel32.GetProcessTimes(
+                handle,
+                ctypes.byref(creation),
+                ctypes.byref(exit_t),
+                ctypes.byref(kernel_t),
+                ctypes.byref(user_t),
+            )
+            if ok:
+                ft = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+                return f"win-filetime:{ft}"
+            return None
+        finally:
+            kernel32.CloseHandle(handle)
+    except Exception:
+        return None
+
+
+def _process_cwd(pid: int) -> Path | None:
+    if pid <= 0 or is_windows_runtime():
+        return None
+    proc_cwd = Path(f"/proc/{pid}/cwd")
+    try:
+        return Path(os.readlink(proc_cwd)).resolve()
+    except OSError:
         return None
 
 
@@ -508,23 +703,101 @@ def _is_pid_alive(pid: int) -> bool:
         kernel32.CloseHandle(handle)
 
 
-def _cmdline_matches_backend(cmdline: str | None, *, host: str, port: int) -> bool:
-    if not cmdline:
+def _argv_matches_backend(argv: list[str] | None, *, host: str, port: int) -> bool:
+    """Exact token match — eliminates prefix collisions like '--port 801' vs '--port 8011'."""
+    if not argv or len(argv) < 8:
         return False
+    has_uvicorn_app = any(
+        argv[i] == "-m" and argv[i + 1] == "uvicorn" and argv[i + 2] == "backend.app.main:app"
+        for i in range(len(argv) - 2)
+    )
+    if not has_uvicorn_app:
+        return False
+
+    def _has_flag_value(flag: str, expected: str) -> bool:
+        for i in range(len(argv) - 1):
+            if argv[i] == flag and argv[i + 1] == expected:
+                return True
+        prefix = flag + "="
+        return any(tok == prefix + expected for tok in argv)
+
     return (
-        "uvicorn" in cmdline
-        and "backend.app.main:app" in cmdline
-        and f"--host {host}" in cmdline
-        and f"--port {port}" in cmdline
+        _has_flag_value("--host", host)
+        and _has_flag_value("--port", str(port))
+        and _has_flag_value("--workers", "1")
     )
 
 
+def _cmdline_matches_backend(cmdline: str | None, *, host: str, port: int) -> bool:
+    if not cmdline:
+        return False
+    import shlex
+
+    try:
+        return _argv_matches_backend(shlex.split(cmdline), host=host, port=port)
+    except ValueError:
+        return False
+
+
+def _verify_pid_ownership(
+    pid_info: dict[str, Any],
+    *,
+    expected_run_id: str,
+) -> tuple[bool, bool, str]:
+    """Return (alive, owned, reason) verifying run_id, host/port, exact argv, cwd, and start token."""
+    if not isinstance(pid_info, dict):
+        return False, False, "invalid_pid_record"
+    if pid_info.get("run_id") != expected_run_id:
+        return True, False, f"run_id_mismatch:{pid_info.get('run_id')!r}"
+    host = str(pid_info.get("host", ""))
+    if host != ALLOWED_BIND_HOST:
+        return True, False, f"non_loopback_host:{host!r}"
+    try:
+        port = int(pid_info.get("port", -1))
+        pid = int(pid_info.get("pid", -1))
+    except (TypeError, ValueError):
+        return False, False, "invalid_pid_or_port"
+    if not (1 <= port <= 65535) or pid <= 0:
+        return False, False, "pid_or_port_out_of_range"
+    if pid_info.get("base_url") != f"http://{ALLOWED_BIND_HOST}:{port}":
+        return True, False, "base_url_mismatch"
+
+    if not _is_pid_alive(pid):
+        return False, False, "process_not_running"
+
+    expected_token = pid_info.get("process_start_token")
+    if not expected_token or not isinstance(expected_token, str):
+        return True, False, "missing_process_start_token"
+    current_token = _process_start_token(pid)
+    if current_token is None or current_token != expected_token:
+        return True, False, "process_start_token_mismatch_or_reused_pid"
+
+    argv = _process_argv(pid)
+    if not _argv_matches_backend(argv, host=host, port=port):
+        return True, False, "argv_mismatch"
+
+    if not is_windows_runtime():
+        cwd = _process_cwd(pid)
+        expected_repo = REPO_ROOT.resolve()
+        if cwd is None or not paths_equal_platform(cwd, expected_repo):
+            return True, False, "cwd_mismatch"
+
+    return True, True, "owned"
+
+
 def _fetch_openapi(host: str, port: int, timeout: float = 2.0) -> dict[str, Any]:
-    url = f"http://{host}:{port}/openapi.json"
-    with urlopen(url, timeout=timeout) as resp:  # noqa: S310 - strictly loopback 127.0.0.1
-        if resp.status != 200:
-            raise RuntimeError(f"GET /openapi.json returned HTTP {resp.status}")
-        return json.loads(resp.read().decode("utf-8"))
+    _assert_loopback_host(host)
+    url = f"http://{host}:{int(port)}/openapi.json"
+    _validate_loopback_base_url(f"http://{host}:{int(port)}", label="OpenAPI fetch target")
+    req = Request(url, method="GET")
+    opener = _loopback_opener()
+    try:
+        with opener.open(req, timeout=timeout) as resp:  # noqa: S310 - strictly loopback 127.0.0.1, no proxy/redirects
+            if resp.status != 200:
+                raise RuntimeError(f"GET /openapi.json returned HTTP {resp.status}")
+            return json.loads(resp.read().decode("utf-8"))
+    except HTTPError as err:
+        raise RuntimeError(f"GET /openapi.json returned HTTP {err.code}") from err
 
 
 def _count_openapi(doc: dict[str, Any]) -> tuple[int, int]:
@@ -716,10 +989,92 @@ def _load_manifest(run_root: Path) -> tuple[dict[str, Path], dict[str, Any]]:
     p = _paths(run_root)
     if not p["manifest_file"].is_file() or is_reparse_or_symlink(p["manifest_file"]):
         raise IsolationError(f"Run manifest missing or symlink/reparse: '{p['manifest_file']}'.")
-    manifest = json.loads(p["manifest_file"].read_text(encoding="utf-8"))
-    p["doc_root"] = Path(manifest["doc_root"])
-    p["db_file"] = Path(manifest["db_path"])
+    try:
+        manifest = json.loads(p["manifest_file"].read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise IsolationError(f"Run manifest is not valid JSON: {exc}") from exc
+    if not isinstance(manifest, dict):
+        raise IsolationError("Run manifest must be a JSON object.")
+    if manifest.get("schema") != MANIFEST_SCHEMA:
+        raise IsolationError(
+            f"Unexpected run manifest schema: {manifest.get('schema')!r} (expected {MANIFEST_SCHEMA!r})."
+        )
+    run_id = manifest.get("run_id")
+    if not isinstance(run_id, str):
+        raise IsolationError("Run manifest missing valid string run_id.")
+    _validate_run_id(run_id)
+    if manifest.get("bind_host_policy") != ALLOWED_BIND_HOST:
+        raise IsolationError(
+            f"Run manifest bind_host_policy must be {ALLOWED_BIND_HOST!r}."
+        )
+
+    # Canonical path binding inside run_root (prevents tampered manifest redirects).
+    run_root_resolved = run_root.resolve()
+    expected_db = p["db_file"].resolve()
+    raw_db = manifest.get("db_path")
+    if not isinstance(raw_db, str) or not raw_db:
+        raise IsolationError("Run manifest missing db_path.")
+    manifest_db = Path(os.path.abspath(raw_db))
+    _assert_no_reparse_ancestors(manifest_db)
+    _assert_outside_repo(manifest_db, label="Manifest db_path")
+    if not is_strictly_within_directory(manifest_db.resolve(), run_root_resolved) or not paths_equal_platform(
+        manifest_db.resolve(), expected_db
+    ):
+        raise IsolationError(
+            f"Manifest db_path '{manifest_db}' does not match canonical run DB '{expected_db}'."
+        )
+    if manifest.get("db_url") != _sqlite_url(expected_db):
+        raise IsolationError("Manifest db_url does not match canonical run DB URL.")
+
+    for field, key in (
+        ("env_file", "env_file"),
+        ("credentials_file", "creds_file"),
+        ("log_file", "backend_log"),
+        ("pid_file", "pid_file"),
+    ):
+        raw_val = manifest.get(field)
+        if not isinstance(raw_val, str) or not raw_val:
+            raise IsolationError(f"Run manifest missing '{field}'.")
+        candidate = Path(os.path.abspath(raw_val))
+        _assert_no_reparse_ancestors(candidate)
+        _assert_outside_repo(candidate, label=f"Manifest {field}")
+        expected_path = p[key].resolve()
+        if not is_strictly_within_directory(candidate.resolve(), run_root_resolved) or not paths_equal_platform(
+            candidate.resolve(), expected_path
+        ):
+            raise IsolationError(
+                f"Manifest {field} '{candidate}' does not match canonical path '{expected_path}'."
+            )
+
+    raw_doc = manifest.get("doc_root")
+    if not isinstance(raw_doc, str) or not raw_doc:
+        raise IsolationError("Run manifest missing doc_root.")
+    doc_root = Path(os.path.abspath(raw_doc))
+    _assert_no_reparse_ancestors(doc_root)
+    _assert_outside_repo(doc_root, label="Manifest doc_root")
+    _assert_not_shared_demo_docs(doc_root)
+    p["doc_root"] = doc_root.resolve()
+    p["db_file"] = expected_db
+
+    ocr_url = manifest.get("ocr_worker_placeholder_url")
+    if ocr_url is not None:
+        _validate_loopback_base_url(str(ocr_url), label="Manifest ocr_worker_placeholder_url")
+
     return p, manifest
+
+
+def _load_pid_file(pid_file: Path) -> dict[str, Any]:
+    _assert_no_reparse_ancestors(pid_file)
+    if is_reparse_or_symlink(pid_file):
+        raise IsolationError(f"PID file is a symlink/reparse point: '{pid_file}'.")
+    _verify_private_file(pid_file)
+    try:
+        data = json.loads(pid_file.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise IsolationError(f"PID file is not valid JSON: {exc}") from exc
+    if not isinstance(data, dict):
+        raise IsolationError("PID file must be a JSON object.")
+    return data
 
 
 def _cmd_start(args: argparse.Namespace) -> int:
@@ -729,49 +1084,38 @@ def _cmd_start(args: argparse.Namespace) -> int:
     p, manifest = _load_manifest(run_root)
 
     # Check if already running for THIS run root.
-    if p["pid_file"].is_file():
-        pid_data = json.loads(p["pid_file"].read_text(encoding="utf-8"))
-        existing_pid = int(pid_data.get("pid", -1))
-        if _is_pid_alive(existing_pid) and _cmdline_matches_backend(
-            _process_cmdline(existing_pid),
-            host=pid_data.get("host", ALLOWED_BIND_HOST),
-            port=int(pid_data.get("port", -1)),
-        ):
+    if p["pid_file"].is_file() or is_reparse_or_symlink(p["pid_file"]):
+        pid_data = _load_pid_file(p["pid_file"])
+        alive, owned, reason = _verify_pid_ownership(pid_data, expected_run_id=manifest["run_id"])
+        if alive and owned:
             raise IsolationError(
                 f"Backend for run_id={manifest['run_id']} is already running "
-                f"(pid={existing_pid}, http://{pid_data['host']}:{pid_data['port']})."
+                f"(pid={pid_data.get('pid')}, {pid_data.get('base_url')})."
+            )
+        if alive and not owned:
+            raise IsolationError(
+                f"PID file references a live unverified/foreign process (reason={reason}). "
+                "Refusing to overwrite PID record or terminate that process."
             )
 
     _verify_private_dir(p["root"], strict_private=True)
-    _verify_private_file(p["env_file"])
     _verify_private_file(p["creds_file"])
     _verify_doc_dir_policy(p["doc_root"])
     _verify_db_safe_scope(p["db_file"])
 
+    # Strictly validate runtime.env path, ACL, keys, DB URL, doc root, and loopback OCR URL.
+    env_values = _validate_runtime_env_file(
+        p["env_file"],
+        expected_db_file=p["db_file"],
+        expected_doc_root=p["doc_root"],
+    )
+
     port = _ensure_free_port(host, int(args.port))
 
-    env_values = _read_kv_file(p["env_file"])
     # Do NOT pass admin bootstrap secret to the running HTTP server.
     child_env = _base_child_env()
-    for key in (
-        "CARDIOASSIST_DATABASE_URL",
-        "CARDIOASSIST_IDENTITY_MATCH_KEY",
-        "CARDIOASSIST_SUBJECT_KEY",
-        "CARDIOASSIST_PEPPER",
-        "CARDIOASSIST_IDENTITY_KEY_ID",
-        "CARDIOASSIST_PRIVATE_DOC_DIR",
-        "CARDIOASSIST_OCR_WORKER_URL",
-        "CARDIOASSIST_OCR_IPC_TOKEN",
-    ):
-        val = env_values.get(key)
-        if not val:
-            raise IsolationError(f"runtime.env is missing required key '{key}'.")
-        child_env[key] = val
-
-    # Confirm pinned DB URL matches manifest exactly.
-    expected_db_url = _sqlite_url(p["db_file"])
-    if child_env["CARDIOASSIST_DATABASE_URL"] != expected_db_url:
-        raise IsolationError("runtime.env CARDIOASSIST_DATABASE_URL does not match manifest DB path.")
+    for key in REQUIRED_SERVER_ENV_KEYS:
+        child_env[key] = env_values[key]
     _assert_no_activation_vars(child_env)
 
     # Open log file with exclusive/private permissions (append if restarting same run).
@@ -814,6 +1158,8 @@ def _cmd_start(args: argparse.Namespace) -> int:
             start_new_session=start_new_session,
         )
 
+    start_token = _process_start_token(proc.pid)
+
     # Wait for live HTTP OpenAPI readiness.
     deadline = time.monotonic() + float(args.wait_seconds)
     last_err = ""
@@ -831,7 +1177,13 @@ def _cmd_start(args: argparse.Namespace) -> int:
             time.sleep(0.2)
 
     if openapi_doc is None:
-        _terminate_exact_pid(proc.pid, host=host, port=port, timeout=5.0)
+        _terminate_exact_pid(
+            proc.pid,
+            host=host,
+            port=port,
+            expected_start_token=start_token,
+            timeout=5.0,
+        )
         raise IsolationError(
             f"Backend failed readiness check within {args.wait_seconds}s ({last_err}). "
             f"Inspect log: {p['backend_log']}"
@@ -839,12 +1191,15 @@ def _cmd_start(args: argparse.Namespace) -> int:
 
     ops, path_count = _count_openapi(openapi_doc)
     pid_info = {
+        "schema": PID_SCHEMA,
         "run_id": manifest["run_id"],
         "pid": proc.pid,
         "host": host,
         "port": port,
         "base_url": f"http://{host}:{port}",
         "started_at": _utc_now_iso(),
+        "process_start_token": start_token,
+        "repo_root": str(REPO_ROOT.resolve()),
         "openapi_operations": ops,
         "openapi_paths": path_count,
     }
@@ -859,15 +1214,41 @@ def _cmd_start(args: argparse.Namespace) -> int:
     return 0
 
 
-def _terminate_exact_pid(pid: int, *, host: str, port: int, timeout: float = 10.0) -> bool:
+def _terminate_exact_pid(
+    pid: int,
+    *,
+    host: str,
+    port: int,
+    expected_start_token: str | None = None,
+    timeout: float = 10.0,
+) -> bool:
     if not _is_pid_alive(pid):
         return False
-    cmdline = _process_cmdline(pid)
-    if not _cmdline_matches_backend(cmdline, host=host, port=port):
-        raise IsolationError(
-            f"Refusing to stop PID {pid}: command line does not match expected team-dev backend "
-            f"(uvicorn backend.app.main:app --host {host} --port {port})."
-        )
+
+    def _assert_still_owned(stage: str) -> None:
+        if not expected_start_token:
+            raise IsolationError(
+                f"Refusing to stop PID {pid} ({stage}): missing process start token."
+            )
+        cur_token = _process_start_token(pid)
+        if cur_token is None or cur_token != expected_start_token:
+            raise IsolationError(
+                f"Refusing to stop PID {pid} ({stage}): process start token mismatch (stale/reused PID)."
+            )
+        argv = _process_argv(pid)
+        if not _argv_matches_backend(argv, host=host, port=port):
+            raise IsolationError(
+                f"Refusing to stop PID {pid} ({stage}): argv does not match expected team-dev backend "
+                f"(-m uvicorn backend.app.main:app --host {host} --port {port} --workers 1)."
+            )
+        if not is_windows_runtime():
+            cwd = _process_cwd(pid)
+            if cwd is None or not paths_equal_platform(cwd, REPO_ROOT.resolve()):
+                raise IsolationError(
+                    f"Refusing to stop PID {pid} ({stage}): working directory mismatch."
+                )
+
+    _assert_still_owned("pre-SIGTERM")
     if is_windows_runtime():
         subprocess.run(
             ["taskkill", "/PID", str(pid), "/T"],
@@ -883,7 +1264,8 @@ def _terminate_exact_pid(pid: int, *, host: str, port: int, timeout: float = 10.
             return True
         time.sleep(0.15)
 
-    # Escalate only for the exact verified PID.
+    # Re-verify identity immediately before SIGKILL escalation.
+    _assert_still_owned("pre-SIGKILL")
     if is_windows_runtime():
         subprocess.run(
             ["taskkill", "/PID", str(pid), "/T", "/F"],
@@ -899,15 +1281,30 @@ def _terminate_exact_pid(pid: int, *, host: str, port: int, timeout: float = 10.
 def _cmd_stop(args: argparse.Namespace) -> int:
     run_root = Path(os.path.abspath(args.run_root))
     p, manifest = _load_manifest(run_root)
-    if not p["pid_file"].is_file():
+    if not p["pid_file"].is_file() and not is_reparse_or_symlink(p["pid_file"]):
         print(f"[stop] no pid file for run_id={manifest['run_id']} (already stopped)")
         return 0
-    pid_info = json.loads(p["pid_file"].read_text(encoding="utf-8"))
+    pid_info = _load_pid_file(p["pid_file"])
+    alive, owned, reason = _verify_pid_ownership(pid_info, expected_run_id=manifest["run_id"])
+    if not alive:
+        p["pid_file"].unlink(missing_ok=True)
+        print(f"[stop] OK stale pid file removed for run_id={manifest['run_id']} (process_not_running)")
+        return 0
+    if not owned:
+        raise IsolationError(
+            f"Refusing to stop PID {pid_info.get('pid')} for run_id={manifest['run_id']}: {reason}."
+        )
+
     pid = int(pid_info["pid"])
     host = str(pid_info["host"])
     port = int(pid_info["port"])
-
-    stopped = _terminate_exact_pid(pid, host=host, port=port, timeout=float(args.timeout))
+    stopped = _terminate_exact_pid(
+        pid,
+        host=host,
+        port=port,
+        expected_start_token=str(pid_info["process_start_token"]),
+        timeout=float(args.timeout),
+    )
     p["pid_file"].unlink(missing_ok=True)
     port_busy = _is_port_listening(host, port)
     print(f"[stop] OK run_id={manifest['run_id']} pid={pid} terminated={stopped} port_still_listening={port_busy}")
@@ -920,16 +1317,15 @@ def _cmd_status(args: argparse.Namespace) -> int:
     db_info = _verify_db_safe_scope(p["db_file"])
     pid_info = None
     alive = False
-    matches = False
+    owned = False
+    ownership_reason = "no_pid_file"
     openapi_summary = None
-    if p["pid_file"].is_file():
-        pid_info = json.loads(p["pid_file"].read_text(encoding="utf-8"))
-        pid = int(pid_info["pid"])
-        alive = _is_pid_alive(pid)
-        if alive:
-            matches = _cmdline_matches_backend(
-                _process_cmdline(pid), host=pid_info["host"], port=int(pid_info["port"])
-            )
+    if p["pid_file"].is_file() or is_reparse_or_symlink(p["pid_file"]):
+        pid_info = _load_pid_file(p["pid_file"])
+        alive, owned, ownership_reason = _verify_pid_ownership(
+            pid_info, expected_run_id=manifest["run_id"]
+        )
+        if alive and owned:
             try:
                 doc = _fetch_openapi(pid_info["host"], int(pid_info["port"]), timeout=5.0)
                 ops, paths = _count_openapi(doc)
@@ -939,9 +1335,10 @@ def _cmd_status(args: argparse.Namespace) -> int:
     report = {
         "run_id": manifest["run_id"],
         "run_root": str(run_root),
-        "running": bool(alive and matches),
-        "pid": pid_info["pid"] if pid_info else None,
-        "base_url": pid_info["base_url"] if pid_info else None,
+        "running": bool(alive and owned),
+        "ownership_status": ownership_reason,
+        "pid": pid_info.get("pid") if pid_info else None,
+        "base_url": pid_info.get("base_url") if (pid_info and owned) else None,
         "openapi": openapi_summary,
         "db_verification": db_info,
     }
@@ -955,10 +1352,14 @@ def _cmd_verify_isolation(args: argparse.Namespace) -> int:
     _verify_private_dir(p["root"], strict_private=True)
     _verify_private_dir(p["db_dir"], strict_private=True)
     _verify_private_dir(p["logs_dir"], strict_private=True)
-    _verify_private_file(p["env_file"])
     _verify_private_file(p["creds_file"])
     _verify_private_file(p["manifest_file"])
     _verify_doc_dir_policy(p["doc_root"])
+    _validate_runtime_env_file(
+        p["env_file"],
+        expected_db_file=p["db_file"],
+        expected_doc_root=p["doc_root"],
+    )
     db_info = _verify_db_safe_scope(p["db_file"])
 
     result = {
@@ -968,6 +1369,8 @@ def _cmd_verify_isolation(args: argparse.Namespace) -> int:
         "no_reparse_ancestors": True,
         "not_shared_demo_docs": True,
         "private_permissions_verified": True,
+        "manifest_paths_canonical": True,
+        "runtime_env_validated": True,
         "db_verification": db_info,
     }
     print(json.dumps(result, indent=2))

@@ -143,8 +143,8 @@ def build_matrix(doc: dict[str, Any]) -> str:
         "",
         "1. **`GET /v1/me/assessments/{assessment_id}/scientific-read`**: OpenAPI `200` schema references `term1_error.schema.json` as a placeholder; actual `200` response is the exact IBEE document (Arm A `cardioassist.term1.explanation_presentation/v1` by default, or Arm B `cardioassist.term1.explanation_patient_b/v2` only with operator grant + verified durable D4 result). Neither arm includes `scientific_read_arm`.",
         "2. **`GET /v1/doctor/assessments/{assessment_id}/scientific-read`**: requires `Authorization: Bearer <token>` and accepts optional `?language=en|ar-EG`, although the served OpenAPI omits those two parameters.",
-        "3. **C3 wrapper routes**: several `term1-c3-candidate` routes omit `Authorization` in OpenAPI `parameters`. Rule for clients: **send `Authorization: Bearer <token>` on every `/v1` route except `POST /v1/auth/login`, `POST /v1/patients/register`, and legacy track-a/track-b routes.**",
-        "4. **Legacy CAD route**: `POST /v1/predictions/cad-tabular` is deterministic `MOCK_SYNTHETIC` and MUST NOT be used as a substitute for a real Term 1 assessment result.",
+        "3. **C3 wrapper routes**: several `term1-c3-candidate` routes omit `Authorization` in OpenAPI `parameters`. Rule for clients: **send `Authorization: Bearer <token>` on every `/v1` route except `POST /v1/auth/login`, `POST /v1/patients/register`, `POST /v1/predictions/cad-tabular`, and `POST /v1/monitoring/observations`.**",
+        "4. **Legacy routes (NOT assessment substitutes)**: `POST /v1/predictions/cad-tabular` (`createCadTabularPrediction`, deterministic `MOCK_SYNTHETIC`) and `POST /v1/monitoring/observations` (`createMonitoringObservation`, separate legacy Track-B monitoring write) MUST NOT be used as substitutes for real Term 1 assessment results.",
         "",
         "## Operations inventory (47 / 45)",
         "",
@@ -243,7 +243,12 @@ def build_postman() -> dict[str, Any]:
                 "Sanitized synthetic collection for the CP01 isolated team-dev runtime. "
                 "NO passwords, tokens, or access codes are embedded. Supply {{baseUrl}}, "
                 "{{adminEmail}}, and {{adminPassword}} from your private local run "
-                "credentials.json at runtime (never commit filled environments)."
+                "credentials.json at runtime (never commit filled environments). "
+                "LOOPBACK GUARD: collection prerequest refuses any {{baseUrl}} other than "
+                "http://127.0.0.1:<port> (1..65535, no userinfo/path/query/fragment). "
+                "In Postman Settings, disable 'Automatically follow redirects' and system/global proxies. "
+                "Legacy routes POST /v1/predictions/cad-tabular and POST /v1/monitoring/observations "
+                "are NOT included and do NOT substitute for Term 1 assessment results."
             ),
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
@@ -252,6 +257,12 @@ def build_postman() -> dict[str, Any]:
             "script": {
                 "type": "text/javascript",
                 "exec": [
+                    "const rawBase = String(pm.variables.replaceIn(pm.collectionVariables.get('baseUrl') || pm.environment.get('baseUrl') || '')).trim();",
+                    "const m = /^http:\\/\\/127\\.0\\.0\\.1:([0-9]{1,5})$/.exec(rawBase);",
+                    "const port = m ? Number(m[1]) : 0;",
+                    "if (!m || port < 1 || port > 65535) {",
+                    "  throw new Error('LOOPBACK_GUARD_REFUSED: baseUrl must be strictly http://127.0.0.1:<port> (1..65535) with no userinfo, path, query, or fragment. Got: ' + rawBase);",
+                    "}",
                     "if (!pm.collectionVariables.get('runSuffix')) {",
                     "  pm.collectionVariables.set('runSuffix', Math.random().toString(36).slice(2, 10));",
                     "  pm.collectionVariables.set('subjectId', 'DEMO-ID-' + String(Math.floor(10000 + Math.random() * 89999)));",

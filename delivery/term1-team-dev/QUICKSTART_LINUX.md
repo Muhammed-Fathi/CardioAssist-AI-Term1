@@ -71,4 +71,6 @@ To discard a finished disposable run after stopping, manually remove only your o
 - Run live OpenAPI export separately if needed: `.venv-backend-dev/bin/python delivery/term1-team-dev/scripts/export_live_contract.py --base-url "$BASE_URL"`.
 - Run `tests/` suites in a **separate** dev virtualenv containing `backend/requirements-dev.txt` so `.venv-backend-dev` stays pure runtime.
 - `GET /docs` and `GET /redoc` are intentionally disabled in `backend/app/main.py`; inspect `openapi.current.json` or `API_ENDPOINT_MATRIX.md` instead.
-- `POST /v1/track-a/cad-predict` and `POST /v1/track-b/cad-predict` are legacy mocks and must **not** be treated as real assessment results.
+- `http_smoke_and_regression.py` enforces loopback `http://127.0.0.1:<port>` matching the active run's `backend.pid.json` (no proxies, no redirects) and writes reports + private `smoke_restart_state.json` strictly under `<run_root>/` by default — leaving your Git working tree clean.
+- `negative_isolation_tests.py` writes its report to a temp file outside the repo by default (pass `--report <path>` only when intentionally capturing release evidence).
+- `POST /v1/predictions/cad-tabular` (deterministic `MOCK_SYNTHETIC`) and `POST /v1/monitoring/observations` (separate legacy Track-B monitoring write) are legacy endpoints and must **not** be treated as real assessment results.

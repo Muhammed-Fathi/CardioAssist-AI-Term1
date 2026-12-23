@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "c979a874-598a-4ce8-817b-0f6b42ce7916",
+    "_postman_id": "9b59c387-0324-48d4-81ea-1e68546d5cd5",
     "name": "CardioAssist AI Term 1 \u2014 Team Dev CP01 (47/45, sanitized)",
-    "description": "Sanitized synthetic collection for the CP01 isolated team-dev runtime. NO passwords, tokens, or access codes are embedded. Supply {{baseUrl}}, {{adminEmail}}, and {{adminPassword}} from your private local run credentials.json at runtime (never commit filled environments).",
+    "description": "Sanitized synthetic collection for the CP01 isolated team-dev runtime. NO passwords, tokens, or access codes are embedded. Supply {{baseUrl}}, {{adminEmail}}, and {{adminPassword}} from your private local run credentials.json at runtime (never commit filled environments). LOOPBACK GUARD: collection prerequest refuses any {{baseUrl}} other than http://127.0.0.1:<port> (1..65535, no userinfo/path/query/fragment). In Postman Settings, disable 'Automatically follow redirects' and system/global proxies. Legacy routes POST /v1/predictions/cad-tabular and POST /v1/monitoring/observations are NOT included and do NOT substitute for Term 1 assessment results.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -11,6 +11,12 @@
       "script": {
         "type": "text/javascript",
         "exec": [
+          "const rawBase = String(pm.variables.replaceIn(pm.collectionVariables.get('baseUrl') || pm.environment.get('baseUrl') || '')).trim();",
+          "const m = /^http:\\/\\/127\\.0\\.0\\.1:([0-9]{1,5})$/.exec(rawBase);",
+          "const port = m ? Number(m[1]) : 0;",
+          "if (!m || port < 1 || port > 65535) {",
+          "  throw new Error('LOOPBACK_GUARD_REFUSED: baseUrl must be strictly http://127.0.0.1:<port> (1..65535) with no userinfo, path, query, or fragment. Got: ' + rawBase);",
+          "}",
           "if (!pm.collectionVariables.get('runSuffix')) {",
           "  pm.collectionVariables.set('runSuffix', Math.random().toString(36).slice(2, 10));",
           "  pm.collectionVariables.set('subjectId', 'DEMO-ID-' + String(Math.floor(10000 + Math.random() * 89999)));",

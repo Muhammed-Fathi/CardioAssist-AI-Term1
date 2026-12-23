@@ -14,27 +14,109 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import importlib.util
 import json
+import os
 from pathlib import Path
 import random
 import sqlite3
 import sys
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 import uuid
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEAM_DEV_DIR = SCRIPT_DIR.parent
+REPO_ROOT = TEAM_DEV_DIR.parents[1]
 EXPECTED_OPS = 47
 EXPECTED_PATHS = 45
 METHODS = ("get", "post", "put", "patch", "delete")
+
+
+def _load_runtime_module():
+    spec = importlib.util.spec_from_file_location(
+        "cai_team_dev_runtime",
+        SCRIPT_DIR / "team_dev_runtime.py",
+    )
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Cannot load team_dev_runtime.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_rt = _load_runtime_module()
+IsolationError = _rt.IsolationError
+create_or_verify_private_directory = _rt.create_or_verify_private_directory
+is_reparse_or_symlink = _rt.is_reparse_or_symlink
+is_strictly_within_directory = _rt.is_strictly_within_directory
+write_new_private_file = _rt.write_new_private_file
+_assert_no_reparse_ancestors = _rt._assert_no_reparse_ancestors
+_assert_outside_repo = _rt._assert_outside_repo
+_load_manifest = _rt._load_manifest
+_load_pid_file = _rt._load_pid_file
+_loopback_opener = _rt._loopback_opener
+_validate_loopback_base_url = _rt._validate_loopback_base_url
+_verify_pid_ownership = _rt._verify_pid_ownership
+_verify_private_dir = _rt._verify_private_dir
+_verify_private_file = _rt._verify_private_file
 
 SENSITIVE_KEYS = frozenset({
     "password", "current_password", "new_password", "admin_password",
     "session_token", "temp_secret", "temporary_password", "access_code",
     "authorization", "token", "bootstrap_secret",
 })
+
+
+def _write_private_json_atomic(target: Path, payload: dict[str, Any]) -> None:
+    """Write credential-bearing JSON atomically with user-only permissions (no chmod race)."""
+    parent = target.parent
+    _assert_no_reparse_ancestors(parent)
+    if is_reparse_or_symlink(target):
+        raise IsolationError(f"Refusing symlink/reparse target: '{target}'.")
+    tmp_path = parent / f".{target.name}.{uuid.uuid4().hex}.tmp"
+    raw = (json.dumps(payload, indent=2) + "\n").encode("utf-8")
+    try:
+        write_new_private_file(tmp_path, raw)
+        os.replace(tmp_path, target)
+        _verify_private_file(target)
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def _validate_active_run_target(
+    run_root: Path,
+    base_url: str,
+) -> tuple[dict[str, Path], dict[str, Any], dict[str, Any], str]:
+    """Fail-closed validation of loopback URL, proxy/redirect safety, and active run identity."""
+    _, target_port, canonical_url = _validate_loopback_base_url(base_url, label="--base-url")
+    p, manifest = _load_manifest(run_root)
+    _verify_private_dir(p["root"], strict_private=True)
+    _verify_private_file(p["manifest_file"])
+    _verify_private_file(p["creds_file"])
+
+    if not p["pid_file"].is_file() or is_reparse_or_symlink(p["pid_file"]):
+        raise IsolationError(
+            f"Active backend PID file missing or symlink/reparse: '{p['pid_file']}'. "
+            "Start the backend for this run root before running smoke."
+        )
+    pid_info = _load_pid_file(p["pid_file"])
+    alive, owned, reason = _verify_pid_ownership(pid_info, expected_run_id=manifest["run_id"])
+    if not alive or not owned:
+        raise IsolationError(
+            f"Active backend identity check failed for run_id={manifest['run_id']} (alive={alive}, reason={reason})."
+        )
+    if pid_info.get("base_url") != canonical_url or int(pid_info.get("port", -1)) != target_port:
+        raise IsolationError(
+            f"--base-url '{canonical_url}' does not match active run backend URL '{pid_info.get('base_url')}'."
+        )
+    return p, manifest, pid_info, canonical_url
 
 
 def _redact(obj: Any) -> Any:
@@ -61,7 +143,10 @@ def _http(
     content_type: str | None = "application/json",
     timeout: float = 15.0,
 ) -> tuple[int, dict[str, str], Any]:
-    url = base_url.rstrip("/") + path
+    _, _, canonical_base = _validate_loopback_base_url(base_url, label="HTTP base_url")
+    if not path.startswith("/") or path.startswith("//"):
+        raise IsolationError(f"Refusing non-relative request path: '{path}'.")
+    url = canonical_base + path
     hdrs: dict[str, str] = {}
     if content_type is not None and body is not None:
         hdrs["Content-Type"] = content_type
@@ -73,8 +158,9 @@ def _http(
     elif body is not None:
         data = json.dumps(body).encode("utf-8")
     req = Request(url, data=data, headers=hdrs, method=method.upper())
+    opener = _loopback_opener()
     try:
-        with urlopen(req, timeout=timeout) as resp:  # noqa: S310 - loopback only
+        with opener.open(req, timeout=timeout) as resp:  # noqa: S310 - strictly loopback 127.0.0.1, no proxy/redirects
             raw = resp.read()
             resp_hdrs = {k.lower(): v for k, v in resp.headers.items()}
             try:
@@ -106,9 +192,6 @@ def _err_code(body: Any) -> str:
 
 def _auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
-
-
-REPO_ROOT = TEAM_DEV_DIR.parents[1]
 
 
 def _multipart_demo_upload(*, allowlisted_fixture: bool = False) -> tuple[bytes, str]:
@@ -202,13 +285,21 @@ def _check_log_for_leaks(log_file: Path, secrets_to_check: list[str]) -> bool:
     return any(s and len(s) >= 8 and s in text for s in secrets_to_check)
 
 
-def _run_full(base_url: str, run_root: Path, state_out: Path, report_out: Path, db_prov_out: Path) -> int:
-    manifest = json.loads((run_root / "run_manifest.json").read_text(encoding="utf-8"))
-    creds = json.loads((run_root / "credentials.json").read_text(encoding="utf-8"))
+def _run_full(
+    base_url: str,
+    run_root: Path,
+    state_out: Path,
+    report_out: Path,
+    db_prov_out: Path,
+    examples_out: Path,
+) -> int:
+    p, manifest, _pid_info, canonical_url = _validate_active_run_target(run_root, base_url)
+    base_url = canonical_url
+    creds = json.loads(p["creds_file"].read_text(encoding="utf-8"))
     admin_email = creds["admin_email"]
     admin_password = creds["admin_password"]
-    db_file = Path(manifest["db_path"])
-    log_file = Path(manifest["log_file"])
+    db_file = p["db_file"]
+    log_file = p["backend_log"]
 
     secrets_seen: list[str] = [admin_password]
     checks: list[dict[str, Any]] = []
@@ -731,8 +822,9 @@ def _run_full(base_url: str, run_root: Path, state_out: Path, report_out: Path, 
     leaked = _check_log_for_leaks(log_file, secrets_seen)
     record("backend log contains zero leaked passwords/tokens/codes", not leaked, f"secret_found={leaked}")
 
-    # Persist non-secret IDs in run_root for post-restart check (private file, NOT in repo!)
+    # Persist restart state atomically with user-only ACL/mode inside private run_root (NEVER in repo!)
     restart_state = {
+        "schema": "cardioassist.term1.team_dev_restart_state/v1",
         "run_id": manifest["run_id"],
         "assessment_id": assessment_id,
         "assignment_id": assignment_id,
@@ -742,11 +834,7 @@ def _run_full(base_url: str, run_root: Path, state_out: Path, report_out: Path, 
         "doctor_password": doc_new_password,
         "patient_password": pat_password,
     }
-    state_out.write_text(json.dumps(restart_state, indent=2) + "\n", encoding="utf-8")
-    try:
-        state_out.chmod(0o600)
-    except OSError:
-        pass
+    _write_private_json_atomic(state_out, restart_state)
 
     passed = sum(1 for c in checks if c["outcome"] == "PASS")
     failed = sum(1 for c in checks if c["outcome"] == "FAIL")
@@ -764,11 +852,12 @@ def _run_full(base_url: str, run_root: Path, state_out: Path, report_out: Path, 
     }
     report_out.parent.mkdir(parents=True, exist_ok=True)
     report_out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    db_prov_out.parent.mkdir(parents=True, exist_ok=True)
     db_prov_out.write_text(json.dumps(db_prov, indent=2) + "\n", encoding="utf-8")
 
-    # Save sanitized examples file separately for team handoff
-    ex_out = TEAM_DEV_DIR / "SYNTHETIC_REQUEST_EXAMPLES.json"
-    ex_out.write_text(json.dumps({
+    # Save sanitized examples to the requested path (private run_root by default, never tracked repo).
+    examples_out.parent.mkdir(parents=True, exist_ok=True)
+    examples_out.write_text(json.dumps({
         "schema": "cardioassist.term1.synthetic_examples/v1",
         "note": "Captured from real isolated SAFE_SCOPE loopback HTTP execution. All credentials/tokens/codes redacted. Synthetic data only.",
         "run_id": manifest["run_id"],
@@ -776,13 +865,25 @@ def _run_full(base_url: str, run_root: Path, state_out: Path, report_out: Path, 
     }, indent=2) + "\n", encoding="utf-8")
 
     print(f"[smoke:full] {report['status']} passed={passed} failed={failed}")
+    print(f"[smoke:full] report={report_out}")
     return 0 if failed == 0 else 1
 
 
 def _run_post_restart(base_url: str, run_root: Path, state_in: Path, report_out: Path) -> int:
-    manifest = json.loads((run_root / "run_manifest.json").read_text(encoding="utf-8"))
+    p, manifest, _pid_info, canonical_url = _validate_active_run_target(run_root, base_url)
+    base_url = canonical_url
+    _assert_no_reparse_ancestors(state_in)
+    if not state_in.is_file() or is_reparse_or_symlink(state_in):
+        raise IsolationError(f"Restart state file missing or symlink/reparse: '{state_in}'.")
+    if not is_strictly_within_directory(state_in.resolve(), p["root"].resolve()):
+        raise IsolationError(f"Restart state file must reside inside run_root: '{state_in}'.")
+    _verify_private_file(state_in)
     st_data = json.loads(state_in.read_text(encoding="utf-8"))
-    db_file = Path(manifest["db_path"])
+    if not isinstance(st_data, dict) or st_data.get("run_id") != manifest["run_id"]:
+        raise IsolationError(
+            f"Restart state run_id mismatch ({st_data.get('run_id')!r} != {manifest['run_id']!r})."
+        )
+    db_file = p["db_file"]
     checks: list[dict[str, Any]] = []
 
     def record(step: str, passed: bool, detail: str = "", status_code: int | None = None) -> None:
@@ -843,6 +944,7 @@ def _run_post_restart(base_url: str, run_root: Path, state_in: Path, report_out:
     report_out.parent.mkdir(parents=True, exist_ok=True)
     report_out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"[smoke:post-restart] {report['status']} passed={passed} failed={failed}")
+    print(f"[smoke:post-restart] report={report_out}")
     return 0 if failed == 0 else 1
 
 
@@ -851,25 +953,57 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-root", required=True)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--phase", choices=("full", "post-restart"), default="full")
+    parser.add_argument(
+        "--report-dir",
+        default=None,
+        help="Optional directory for generated smoke/provenance reports (defaults to <run-root>/smoke_reports to keep Git clean).",
+    )
+    parser.add_argument(
+        "--examples-out",
+        default=None,
+        help="Optional path for sanitized examples JSON (defaults to <report-dir>/synthetic_request_examples.json).",
+    )
     args = parser.parse_args(argv)
 
-    run_root = Path(args.run_root).resolve()
-    state_file = run_root / "smoke_restart_state.json"
-    ev_dir = TEAM_DEV_DIR / "evidence"
-    if args.phase == "full":
-        return _run_full(
+    try:
+        run_root = Path(os.path.abspath(args.run_root))
+        _assert_no_reparse_ancestors(run_root)
+        _assert_outside_repo(run_root, label="Run root")
+        # Validate loopback target + active run identity before creating any output directories.
+        _validate_active_run_target(run_root, args.base_url)
+
+        if args.report_dir:
+            report_dir = Path(os.path.abspath(args.report_dir))
+            report_dir.mkdir(parents=True, exist_ok=True)
+        else:
+            report_dir = run_root / "smoke_reports"
+            create_or_verify_private_directory(report_dir, strict_private=True)
+
+        examples_out = (
+            Path(os.path.abspath(args.examples_out))
+            if args.examples_out
+            else report_dir / "synthetic_request_examples.json"
+        )
+        state_file = run_root / "smoke_restart_state.json"
+
+        if args.phase == "full":
+            return _run_full(
+                args.base_url,
+                run_root,
+                state_file,
+                report_dir / "http_smoke_report.json",
+                report_dir / "db_provenance_report.json",
+                examples_out,
+            )
+        return _run_post_restart(
             args.base_url,
             run_root,
             state_file,
-            ev_dir / "http_smoke_report.json",
-            ev_dir / "db_provenance_report.json",
+            report_dir / "http_restart_persistence_report.json",
         )
-    return _run_post_restart(
-        args.base_url,
-        run_root,
-        state_file,
-        ev_dir / "http_restart_persistence_report.json",
-    )
+    except IsolationError as exc:
+        print(f"[REFUSED] {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

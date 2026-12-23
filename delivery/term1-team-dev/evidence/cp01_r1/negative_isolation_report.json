@@ -1,0 +1,146 @@
+{
+  "schema": "cardioassist.term1.team_dev_negative_isolation/v1",
+  "executed_at": "2026-12-23T11:05:40Z",
+  "platform": "linux",
+  "python": "3.11.2",
+  "status": "PASS",
+  "passed": 27,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "reject_inherited_foreign_database_url",
+      "outcome": "PASS",
+      "detail": "rc=2, foreign_db_created=False"
+    },
+    {
+      "check": "reject_inherited_ai_worker_var_without_value_leak",
+      "outcome": "PASS",
+      "detail": "rc=2, sentinel_leaked=False"
+    },
+    {
+      "check": "refuse_existing_run_root",
+      "outcome": "PASS",
+      "detail": "rc=2, marker_preserved=True"
+    },
+    {
+      "check": "refuse_existing_document_root",
+      "outcome": "PASS",
+      "detail": "rc=2, mode_before=0o755, mode_after=0o755"
+    },
+    {
+      "check": "refuse_shared_cardioassist_demo_docs",
+      "outcome": "PASS",
+      "detail": "rc=2, created=False"
+    },
+    {
+      "check": "refuse_repo_internal_run_root",
+      "outcome": "PASS",
+      "detail": "rc=2, created=False"
+    },
+    {
+      "check": "refuse_repo_internal_doc_root",
+      "outcome": "PASS",
+      "detail": "rc=2, created=False"
+    },
+    {
+      "check": "refuse_symlink_run_root",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "refuse_symlink_ancestor",
+      "outcome": "PASS",
+      "detail": "rc=2, child_created=False"
+    },
+    {
+      "check": "refuse_non_loopback_bind_host",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "occupied_port_refused_without_killing_listener",
+      "outcome": "PASS",
+      "detail": "rc=2, listener_alive=True, port_listening=True"
+    },
+    {
+      "check": "stop_refuses_unrelated_process",
+      "outcome": "PASS",
+      "detail": "rc=2, unrelated_pid_still_alive=True"
+    },
+    {
+      "check": "stop_refuses_reused_pid_start_token_mismatch",
+      "outcome": "PASS",
+      "detail": "rc=2, alive=True"
+    },
+    {
+      "check": "stop_cleans_dead_stale_pid_file",
+      "outcome": "PASS",
+      "detail": "rc=0, pid_file_removed=True"
+    },
+    {
+      "check": "argv_matcher_rejects_port_prefix_spoof",
+      "outcome": "PASS",
+      "detail": "reject_prefix=True, accept_exact=True"
+    },
+    {
+      "check": "smoke_rejects_non_loopback_base_urls",
+      "outcome": "PASS",
+      "detail": "rejected=6/6"
+    },
+    {
+      "check": "smoke_rejects_inactive_or_foreign_run_url",
+      "outcome": "PASS",
+      "detail": "rc=2, foreign_hits=0"
+    },
+    {
+      "check": "smoke_http_ignores_proxy_and_refuses_redirects",
+      "outcome": "PASS",
+      "detail": "redirect_refused=True, proxy_hits=0, target_hits=0"
+    },
+    {
+      "check": "postman_loopback_guard_enforced_in_js",
+      "outcome": "PASS",
+      "detail": "node_rc=0, result=9/9"
+    },
+    {
+      "check": "manifest_rejects_tampered_db_path",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "manifest_rejects_tampered_shared_doc_root",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "manifest_rejects_tampered_env_file_redirect",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "manifest_rejects_symlink_manifest",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "runtime_env_rejects_activation_var_without_leak",
+      "outcome": "PASS",
+      "detail": "rc=2, sentinel_leaked=False"
+    },
+    {
+      "check": "runtime_env_rejects_non_loopback_ocr_url",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "runtime_env_rejects_symlink",
+      "outcome": "PASS",
+      "detail": "rc=2"
+    },
+    {
+      "check": "restart_state_atomic_0600_and_zip_excluded",
+      "outcome": "PASS",
+      "detail": "mode=0o600, zip_blocked=True"
+    }
+  ]
+}
