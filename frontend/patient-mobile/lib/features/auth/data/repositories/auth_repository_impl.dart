@@ -12,6 +12,9 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.remote);
 
   @override
+  Future<void> refresh() => remote.refresh();
+
+  @override
   Future<AuthSession> login({required String email, required String password}) =>
       remote.login(email, password);
 

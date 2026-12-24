@@ -4,6 +4,8 @@ import '../../../../core/localization/history_strings.dart';
 
 import '../../../../core/di/app_dependencies.dart';
 import '../../domain/entities/assessment_record.dart';
+import '../../../../core/localization/account_strings.dart';
+import '../../../account/presentation/screens/text_list_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -323,6 +325,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                 ],
+              ),
+                          TextButton(
+                onPressed: () {
+                  final strings = AccountStrings.of(context);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => TextListScreen(
+                        title: strings.explanation,
+                        load: () => AppDependencies.account.reading(
+                          item.id,
+                          strings.isArabic ? 'ar-EG' : 'en',
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                child: Text(AccountStrings.of(context).explanation),
               ),
             ],
           ),

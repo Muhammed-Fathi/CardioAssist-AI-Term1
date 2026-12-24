@@ -9,7 +9,13 @@ class RestoreSessionUseCase {
   Future<bool> call() async {
     try {
       if (!await repository.hasSavedSession()) return false;
-      return (await repository.currentAccount()).isPatient;
+           if (!(await repository.currentAccount()).isPatient) return false;
+      try {
+        await repository.refresh();
+      } catch (_) {
+        // The current session is still usable.
+      }
+      return true;
     } catch (_) {
       return false;
     }

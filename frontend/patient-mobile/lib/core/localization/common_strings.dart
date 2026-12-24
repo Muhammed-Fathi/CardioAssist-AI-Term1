@@ -95,6 +95,17 @@ class CommonStrings extends L10n {
         return pick('No active doctor assignment was found.', 'لا يوجد طبيب مرتبط بحسابك حاليًا.');
       case 'multiple_doctors':
         return pick('More than one active doctor was found.', 'يوجد أكثر من طبيب نشط مرتبط بحسابك.');
+            case 'worker_unavailable':
+        return pick('Report reading service is unavailable.',
+            'خدمة قراءة التقارير غير متاحة.');
+      case 'invalid_document_content':
+      case 'unsupported_media_type':
+        return pick('Only the demo sample files are accepted.',
+            'المقبول فقط ملفات العينة التجريبية.');
+      case 'payload_too_large':
+        return pick('The file is too large.', 'حجم الملف كبير.');
+      case 'document_limit_reached':
+        return pick('Document limit reached.', 'وصلتِ للحد الأقصى للمستندات.');
       default:
         return pick(
           'Something went wrong. Please try again.',

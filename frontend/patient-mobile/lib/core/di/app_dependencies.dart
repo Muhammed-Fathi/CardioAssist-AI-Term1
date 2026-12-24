@@ -19,6 +19,10 @@ import '../../features/profile/data/repositories/patient_details_repository_impl
 import '../../features/profile/domain/repositories/patient_details_repository.dart';
 import '../network/api_client.dart';
 import '../storage/local_json_store.dart';
+import '../../features/documents/data/repositories/document_repository_impl.dart';
+import '../../features/documents/domain/repositories/document_repository.dart';
+import '../../features/account/data/repositories/account_repository_impl.dart';
+import '../../features/account/domain/repositories/account_repository.dart';
 
 /// One place that wires data sources, repositories and use cases.
 class AppDependencies {
@@ -45,6 +49,10 @@ class AppDependencies {
   static final LoginUseCase login = LoginUseCase(auth, patientDetails);
   static final RegisterUseCase register = RegisterUseCase(auth, patientDetails);
   static final RestoreSessionUseCase restoreSession = RestoreSessionUseCase(auth);
-  static final SubmitAssessmentUseCase submitAssessment =
-      SubmitAssessmentUseCase(auth, assessments, assignments);
+   static final SubmitAssessmentUseCase submitAssessment =
+      SubmitAssessmentUseCase(auth, assessments, assignments, documents);
+
+  static final DocumentRepository documents =
+      DocumentRepositoryImpl(apiClient);
+  static final AccountRepository account = AccountRepositoryImpl(apiClient);
 }

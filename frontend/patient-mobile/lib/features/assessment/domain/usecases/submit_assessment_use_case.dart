@@ -1,32 +1,27 @@
 import '../../../../core/errors/api_exception.dart';
 import '../../../assignments/domain/repositories/assignment_repository.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../documents/domain/repositories/document_repository.dart';
 import '../entities/health_entry.dart';
 import '../repositories/assessment_repository.dart';
-
-enum SubmissionResult { draft, submitted }
 
 class SubmitAssessmentUseCase {
   final AuthRepository auth;
   final AssessmentRepository assessments;
   final AssignmentRepository assignments;
+  final DocumentRepository documents;
 
-  SubmitAssessmentUseCase(this.auth, this.assessments, this.assignments);
+  SubmitAssessmentUseCase(
+      this.auth, this.assessments, this.assignments, this.documents);
 
-  Future<SubmissionResult> call(HealthEntry entry) async {
-    // Save on the device first so nothing is lost if the server fails.
+  Future<void> call(HealthEntry entry) async {
     final account = await auth.currentAccount();
     await assessments.saveLocalEntry(account.userId, entry);
 
     final profileId = await assessments.saveHealthProfile(entry);
 
-    if (entry.bloodPressure == null || entry.restingEcg == null) {
-      return SubmissionResult.draft;
-    }
-
     final active =
         (await assignments.getAssignments()).where((a) => a.active).toList();
-
     if (active.isEmpty) {
       throw const ApiException(
           message: 'No active doctor assignment was found.',
@@ -38,11 +33,22 @@ class SubmitAssessmentUseCase {
           code: 'multiple_doctors');
     }
 
+    // Keep only documents that belong to the signed-in patient.
+    var documentIds = <String>[];
+    if (documents.attachments.isNotEmpty) {
+      documentIds = (await documents.getDocuments())
+          .map((d) => d.id)
+          .where(documents.attachments.contains)
+          .take(5)
+          .toList();
+    }
+
     await assessments.submitAssessment(
       assignmentId: active.first.id,
       healthProfileId: profileId,
       entry: entry,
+      documentIds: documentIds,
     );
-    return SubmissionResult.submitted;
+    documents.attachments.clear();
   }
 }

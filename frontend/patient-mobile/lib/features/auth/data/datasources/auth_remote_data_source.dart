@@ -2,6 +2,7 @@ import '../../../../core/network/api_client.dart';
 import '../models/account_model.dart';
 import '../models/auth_session_model.dart';
 import '../models/register_request_model.dart';
+import '../../../../core/storage/token_storage.dart';
 
 class AuthRemoteDataSource {
   final ApiClient apiClient;
@@ -35,5 +36,11 @@ class AuthRemoteDataSource {
       requiresAuth: false,
     );
     return response['user_id']?.toString() ?? '';
+  }
+
+    Future<void> refresh() async {
+    final response = await apiClient.post('/v1/auth/refresh');
+    await TokenStorage.saveToken(
+        response['session_token'].toString(), remember: true);
   }
 }

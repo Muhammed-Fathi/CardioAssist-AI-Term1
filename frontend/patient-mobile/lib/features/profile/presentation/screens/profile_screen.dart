@@ -7,6 +7,8 @@ import '../../../auth/domain/entities/account.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../domain/entities/patient_details.dart';
+import '../../../../core/localization/account_strings.dart';
+import '../../../account/presentation/screens/account_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -282,6 +284,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
+          ),
+
+          const SizedBox(height: 12),
+
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AccountScreen()),
+            ),
+            icon: const Icon(Icons.security),
+            label: Text(AccountStrings.of(context).title),
           ),
 
           const SizedBox(height: 12),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/assessment_strings.dart';
 import '../../../../core/di/app_dependencies.dart';
 import '../../domain/entities/health_entry.dart';
-import '../../domain/usecases/submit_assessment_use_case.dart';
+
 
 class ManualHealthEntryScreen extends StatefulWidget {
   const ManualHealthEntryScreen({super.key});
@@ -272,7 +272,7 @@ class _ManualHealthEntryScreenState
     setState(() => _isSubmitting = true);
 
     try {
-      final result = await AppDependencies.submitAssessment(
+      await AppDependencies.submitAssessment(
         HealthEntry(
           age: int.parse(_ageController.text.trim()),
           sex: _sex,
@@ -296,9 +296,7 @@ class _ManualHealthEntryScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result == SubmissionResult.draft
-                ? l10n.yourHealthProfileWasSaved
-                : l10n.assessmentSubmittedSuccessfullyAiScoring,
+            l10n.assessmentSubmittedSuccessfullyAiScoring,
           ),
           duration: const Duration(seconds: 6),
         ),

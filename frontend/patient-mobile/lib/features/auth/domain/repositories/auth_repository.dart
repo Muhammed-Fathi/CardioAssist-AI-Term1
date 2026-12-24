@@ -13,6 +13,8 @@ abstract class AuthRepository {
 
   Future<void> logout();
 
+  Future<void> refresh();
+
   /// Returns the new user id.
   Future<String> register(
     Registration registration, {

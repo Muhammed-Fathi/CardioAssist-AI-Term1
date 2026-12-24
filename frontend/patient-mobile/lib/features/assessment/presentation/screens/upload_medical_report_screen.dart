@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/localization/assessment_strings.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../../documents/presentation/screens/documents_screen.dart';
 
 class UploadMedicalReportScreen extends StatefulWidget {
   const UploadMedicalReportScreen({super.key});
@@ -98,6 +99,14 @@ class _UploadMedicalReportScreenState
 
     return Scaffold(
       appBar: AppBar(
+          actions: [
+          IconButton(
+            icon: const Icon(Icons.folder_open),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const DocumentsScreen()),
+            ),
+          ),
+        ],
         title: Text(
           l10n.uploadMedicalReport,
         ),
@@ -328,19 +337,16 @@ class _UploadMedicalReportScreenState
             SizedBox(
               height: 54,
               child: ElevatedButton(
-                onPressed: _selectedFile == null
+                                onPressed: _selectedFile == null
                     ? null
-                    : () {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              l10n.fileSelectedUploadAndOcr,
+                    : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => DocumentsScreen(
+                              filePath: _selectedFile!.path,
+                              fileName: _selectedFile!.name,
                             ),
-                            duration: const Duration(seconds: 5),
                           ),
-                        );
-                      },
+                        ),
                 child: Text(
                   l10n.continueLabel,
                   style: const TextStyle(

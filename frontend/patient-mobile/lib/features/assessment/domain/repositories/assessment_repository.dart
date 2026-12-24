@@ -12,5 +12,6 @@ abstract class AssessmentRepository {
     required String assignmentId,
     required String healthProfileId,
     required HealthEntry entry,
+    required List<String> documentIds,
   });
 }
